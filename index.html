@@ -257,7 +257,8 @@
 
     #map {
       flex: 1;
-      background: #fff
+      background: #fff;
+      -webkit-touch-callout: none
     }
 
     /* Tiêu đề giữa phía trên bản đồ */
@@ -596,23 +597,610 @@
       display: none
     }
 
-    /* Nút vị trí của tôi */
-    .leaflet-bar a.gps-btn {
+    /* Nút vị trí của tôi & Ghim vị trí */
+    .leaflet-bar a.gps-btn,
+    .leaflet-bar a.pin-btn,
+    .leaflet-bar a.pin-list-btn {
       display: flex;
       align-items: center;
       justify-content: center;
       color: #444;
-      cursor: pointer
+      cursor: pointer;
+      position: relative
     }
 
-    .leaflet-bar a.gps-btn.on {
+    .leaflet-bar a.gps-btn.on,
+    .leaflet-bar a.pin-list-btn.on {
       color: #1a73e8;
       font-weight: 700
     }
 
+    .leaflet-bar a.pin-btn.on {
+      background: #ea4335;
+      color: #fff
+    }
+
+    .leaflet-bar a.pin-btn.on:hover {
+      background: #d33426;
+      color: #fff
+    }
+
+    .pin-badge {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 3px;
+      border-radius: 999px;
+      background: #ea4335;
+      color: #fff;
+      font: 700 9px/14px system-ui, sans-serif;
+      text-align: center;
+      pointer-events: none
+    }
+
+    .pin-badge:empty {
+      display: none
+    }
+
+    #map.pin-mode,
+    #map.pin-mode .leaflet-interactive {
+      cursor: crosshair !important
+    }
+
+    #pinHint {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1002;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(29, 36, 48, .92);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+      white-space: nowrap;
+      max-width: calc(100% - 24px)
+    }
+
+    #pinHint.show {
+      display: flex
+    }
+
+    #pinHint button {
+      border: 0;
+      background: rgba(255, 255, 255, .18);
+      color: #fff;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px
+    }
+
+    #pinHint button:hover {
+      background: rgba(255, 255, 255, .3)
+    }
+
+    /* Biểu tượng ghim kiểu Google Maps */
+    .gmap-pin-icon {
+      background: none;
+      border: 0
+    }
+
+    .gmap-pin-wrap {
+      position: relative;
+      width: 34px;
+      height: 44px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35));
+      transition: transform .15s ease
+    }
+
+    .gmap-pin-wrap.drop {
+      animation: pinDrop .32s cubic-bezier(.22, 1.25, .36, 1)
+    }
+
+    .gmap-pin-wrap.sel {
+      transform: scale(1.14);
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .42))
+    }
+
+    @keyframes pinDrop {
+      0% {
+        transform: translateY(-28px) scale(.85);
+        opacity: .2
+      }
+
+      70% {
+        transform: translateY(2px) scale(1.04);
+        opacity: 1
+      }
+
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 1
+      }
+    }
+
+    .gmap-pin-lbl {
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      transform: translateX(-50%);
+      margin-top: 2px;
+      background: rgba(255, 255, 255, .95);
+      color: var(--ink);
+      border: 1px solid rgba(0, 0, 0, .14);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font: 600 11px/1.35 system-ui, sans-serif;
+      white-space: nowrap;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+      pointer-events: none
+    }
+
+    /* Thẻ thông tin ghim kiểu Google Maps ở dưới bản đồ */
+    #pinCard {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 1002;
+      width: min(410px, calc(100% - 20px));
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 22px rgba(0, 0, 0, .24);
+      border: 1px solid rgba(0, 0, 0, .08);
+      padding: 12px 14px;
+      display: none;
+      animation: pinCardIn .18s ease-out
+    }
+
+    #pinCard.show {
+      display: block
+    }
+
+    @keyframes pinCardIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 14px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0)
+      }
+    }
+
+    .pin-hd {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px
+    }
+
+    .pin-hd-ic {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fce8e6;
+      color: #ea4335;
+      margin-top: 1px
+    }
+
+    .pin-hd-t {
+      flex: 1;
+      min-width: 0
+    }
+
+    .pin-hd-t b {
+      display: block;
+      font-size: 14.5px;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .pin-hd-t small {
+      display: block;
+      color: var(--mute);
+      font-size: 11.5px;
+      margin-top: 1px
+    }
+
+    .pin-x {
+      flex: none;
+      border: 0;
+      background: #f1f3f4;
+      color: #5f6368;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px
+    }
+
+    .pin-x:hover {
+      background: #e2e5e9;
+      color: #1d2430
+    }
+
+    .pin-coords {
+      margin-top: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font: 12px/1.45 ui-monospace, Consolas, monospace
+    }
+
+    .pin-crow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0
+    }
+
+    .pin-crow+.pin-crow {
+      border-top: 1px dashed var(--line);
+      margin-top: 2px;
+      padding-top: 4px
+    }
+
+    .pin-clbl {
+      color: var(--mute);
+      font: 600 10.5px/1 system-ui, sans-serif;
+      text-transform: uppercase;
+      min-width: 52px
+    }
+
+    .pin-cval {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      user-select: all
+    }
+
+    .pin-cp {
+      border: 0;
+      background: transparent;
+      color: var(--acc);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font: 600 11.5px/1.2 system-ui, sans-serif
+    }
+
+    .pin-cp:hover {
+      background: var(--acc2)
+    }
+
+    .pin-note {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: #3c4043;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 7px;
+      padding: 5px 9px;
+      word-break: break-word
+    }
+
+    .pin-acts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px
+    }
+
+    .pin-act {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid #dadce0;
+      background: #fff;
+      color: #1a73e8;
+      text-decoration: none;
+      cursor: pointer
+    }
+
+    .pin-act:hover {
+      background: #e8f0fe;
+      border-color: #c2d7fa
+    }
+
+    .pin-act.pri {
+      background: #1a73e8;
+      border-color: #1a73e8;
+      color: #fff
+    }
+
+    .pin-act.pri:hover {
+      background: #1557b0;
+      border-color: #1557b0
+    }
+
+    .pin-act.del {
+      color: #c5221f;
+      border-color: #f4c7c3
+    }
+
+    .pin-act.del:hover {
+      background: #fce8e6;
+      border-color: #ea4335
+    }
+
+    .pin-edit {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .pin-edit input[type=text] {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 7px
+    }
+
+    .pin-colors {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--mute)
+    }
+
+    .pin-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, .2);
+      cursor: pointer;
+      padding: 0
+    }
+
+    .pin-dot.on {
+      box-shadow: 0 0 0 2px #1d2430;
+      transform: scale(1.12)
+    }
+
+    /* Bảng danh sách vị trí đã ghim */
+    #pinPanel {
+      position: absolute;
+      top: 10px;
+      left: 52px;
+      z-index: 1002;
+      width: min(320px, calc(100% - 64px));
+      max-height: calc(100% - 86px);
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, .22);
+      border: 1px solid var(--line);
+      display: none;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    #pinPanel.show {
+      display: flex
+    }
+
+    .pin-phd {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      background: #f8fafc
+    }
+
+    .pin-phd b {
+      flex: 1;
+      font-size: 13.5px
+    }
+
+    .pin-go {
+      display: flex;
+      gap: 5px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .pin-go input {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 8px;
+      font-size: 12px;
+      border-radius: 6px
+    }
+
+    .pin-go button {
+      background: #1a73e8;
+      color: #fff;
+      border-color: #1a73e8;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px
+    }
+
+    .pin-go button:hover {
+      background: #1557b0
+    }
+
+    .pin-list {
+      overflow-y: auto;
+      padding: 6px 8px;
+      flex: 1;
+      min-height: 0
+    }
+
+    .pin-empty {
+      padding: 12px 6px;
+      text-align: center;
+      color: var(--mute);
+      font-size: 12px;
+      line-height: 1.5
+    }
+
+    .pin-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid transparent
+    }
+
+    .pin-item:hover {
+      background: #f1f5f9
+    }
+
+    .pin-item.sel {
+      background: var(--acc2);
+      border-color: #b9d3ee
+    }
+
+    .pin-item-ic {
+      flex: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, .1)
+    }
+
+    .pin-item-b {
+      flex: 1;
+      min-width: 0
+    }
+
+    .pin-item-b b {
+      display: block;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .pin-item-b small {
+      display: block;
+      color: var(--mute);
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .pin-item-btns {
+      display: flex;
+      gap: 3px;
+      flex: none
+    }
+
+    .pin-item-btns button,
+    .pin-item-btns a {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #444;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 0;
+      font-size: 13px;
+      cursor: pointer
+    }
+
+    .pin-item-btns button:hover,
+    .pin-item-btns a:hover {
+      background: var(--acc2);
+      border-color: #b9d3ee;
+      color: #1a73e8
+    }
+
+    .pin-pft {
+      display: flex;
+      gap: 6px;
+      padding: 7px 10px;
+      border-top: 1px solid var(--line);
+      background: #fafbfd
+    }
+
+    .pin-pft button {
+      flex: 1;
+      font-size: 12px;
+      padding: 5px 8px
+    }
+
+    #pinToast {
+      position: fixed;
+      left: 50%;
+      top: 72px;
+      transform: translateX(-50%);
+      z-index: 1200;
+      background: rgba(29, 36, 48, .92);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, .25);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .2s
+    }
+
+    #pinToast.show {
+      opacity: 1
+    }
+
+    @media (max-width:900px) {
+      body.pin-card-open #coord {
+        display: none
+      }
+    }
+
     /* Giao diện gọn: chỉ còn bảng bật/tắt lớp (các phần khác vẫn giữ trong trang cho mã dùng, nhưng ẩn đi) */
-    #side header, #tabs, #crsChip, #paneLayers > .sec:first-child, #paneLayers > .sec:nth-child(3), #paneLayers h2, #layerTools,
-    #paneLayers .hint, #logBar, .file .meta, .file .ex, .file .rm, .file .sub input[type=color] {
+    #side header,
+    #tabs,
+    #crsChip,
+    #paneLayers>.sec:first-child,
+    #paneLayers>.sec:nth-child(3),
+    #paneLayers h2,
+    #layerTools,
+    #paneLayers .hint,
+    #logBar,
+    .file .meta,
+    .file .ex,
+    .file .rm,
+    .file .sub input[type=color] {
       display: none !important
     }
 
@@ -665,9 +1253,12 @@
 <body>
   <div id="app">
     <aside id="side">
-      <div id="miniHd"><span id="gdWho">☁ Google Drive: chưa kết nối</span><button id="gdScan" title="Tải lại từ Google Drive (bản vẽ không đổi thì nạp GeoJSON đệm)">⟳</button><button id="sideHide" title="Ẩn bảng lớp">✕</button></div>
+      <div id="miniHd"><span id="gdWho">☁ Google Drive: chưa kết nối</span><button id="gdScan"
+          title="Tải lại từ Google Drive (bản vẽ không đổi thì nạp GeoJSON đệm)">⟳</button><button id="sideHide"
+          title="Ẩn bảng lớp">✕</button></div>
       <header>
-        <h1>TDMAP.PRO.VN_WebGIS CAD/GIS Viewer</h1><small>Đọc DGN · DWG · DXF · SHP · TAB ngay trên trình duyệt, không tải dữ liệu
+        <h1>TDMAP.PRO.VN_WebGIS CAD/GIS Viewer</h1><small>Đọc DGN · DWG · DXF · SHP · TAB ngay trên trình duyệt, không
+          tải dữ liệu
           lên máy chủ</small>
       </header>
       <nav id="tabs">
@@ -680,9 +1271,13 @@
           <div class="sec">
             <div id="drop"><b>Kéo thả file / thư mục vào đây</b> hoặc bấm để chọn
             </div>
-            <details class="fmtbox"><summary>Định dạng hỗ trợ</summary><div class="fmt">.dgn (V7 + V8) · .dwg · .dxf · .shp(+shx,dbf,prj,cpg) · .tab(+dat,map,id) · .mif/.mid ·
-                .geojson · .kml · .gpkg<br>CSDL thửa: .gtp › .mdb › .pol · .accdb · .sqlite · .xlsx · .csv<br>Thư viện ký hiệu: .rsc
-                (kiểu đường, phông) · .tbl (bảng màu)</div></details>
+            <details class="fmtbox">
+              <summary>Định dạng hỗ trợ</summary>
+              <div class="fmt">.dgn (V7 + V8) · .dwg · .dxf · .shp(+shx,dbf,prj,cpg) · .tab(+dat,map,id) · .mif/.mid ·
+                .geojson · .kml · .gpkg<br>CSDL thửa: .gtp › .mdb › .pol · .accdb · .sqlite · .xlsx · .csv<br>Thư viện
+                ký hiệu: .rsc
+                (kiểu đường, phông) · .tbl (bảng màu)</div>
+            </details>
             <input id="fileIn" type="file" multiple hidden>
             <input id="dirIn" type="file" webkitdirectory directory multiple hidden>
             <input id="dgnIn" type="file" multiple hidden accept=".dgn,.gtp,.mdb,.accdb,.pol,.sqlite,.xlsx,.xls,.csv">
@@ -697,11 +1292,17 @@
             <button id="dirBtn" style="margin-top:6px;width:100%">📁 Quét cả thư mục (tự ghép DGN ⟷ MDB/GTP cùng
               tên)</button>
             <div style="margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:6px">
-              <details style="margin-top:4px;font-size:12px"><summary>Cấu hình Google Drive</summary>
-                <input id="gdUrl" type="text" placeholder="Link thư mục Google Drive" style="width:100%;margin-top:4px" title="Thư mục chứa bản vẽ (chia sẻ: Bất kỳ ai có đường liên kết)">
-                <input id="gdKey" type="text" placeholder="Google API Key (để trống = key mặc định TDMAP)" style="width:100%;margin-top:4px">
-                <input id="gdApi" type="text" placeholder="URL Web App Apps Script …/exec (tùy chọn, để lưu GeoJSON lên Drive)" style="width:100%;margin-top:4px">
-                <label class="row"><input id="gdSave" type="checkbox" checked> Lưu GeoJSON chuyển đổi lên Drive (thư mục _geojson, cần Apps Script)</label>
+              <details style="margin-top:4px;font-size:12px">
+                <summary>Cấu hình Google Drive</summary>
+                <input id="gdUrl" type="text" placeholder="Link thư mục Google Drive" style="width:100%;margin-top:4px"
+                  title="Thư mục chứa bản vẽ (chia sẻ: Bất kỳ ai có đường liên kết)">
+                <input id="gdKey" type="text" placeholder="Google API Key (để trống = key mặc định TDMAP)"
+                  style="width:100%;margin-top:4px">
+                <input id="gdApi" type="text"
+                  placeholder="URL Web App Apps Script …/exec (tùy chọn, để lưu GeoJSON lên Drive)"
+                  style="width:100%;margin-top:4px">
+                <label class="row"><input id="gdSave" type="checkbox" checked> Lưu GeoJSON chuyển đổi lên Drive (thư mục
+                  _geojson, cần Apps Script)</label>
                 <button id="gcClear" style="margin-top:4px">Xóa bộ đệm GeoJSON trên trình duyệt</button>
               </details>
             </div>
@@ -709,16 +1310,24 @@
           <div class="sec">
             <h2>Lớp dữ liệu <span id="layerCount"></span></h2>
             <div id="layerTools">
-              <button id="lyTop" title="Đưa lên trên cùng">⤒</button><button id="lyUp" title="Lên một bậc">▲</button><button id="lyDown" title="Xuống một bậc">▼</button><button id="lyBottom" title="Đưa xuống dưới cùng">⤓</button>
-              <span style="flex:1"></span><button id="lyDel" title="Xóa lớp đang chọn (phím Delete)">🗑 Xóa lớp chọn</button><button id="lyAll" title="Xóa tất cả các lớp">Xóa hết</button>
+              <button id="lyTop" title="Đưa lên trên cùng">⤒</button><button id="lyUp"
+                title="Lên một bậc">▲</button><button id="lyDown" title="Xuống một bậc">▼</button><button id="lyBottom"
+                title="Đưa xuống dưới cùng">⤓</button>
+              <span style="flex:1"></span><button id="lyDel" title="Xóa lớp đang chọn (phím Delete)">🗑 Xóa lớp
+                chọn</button><button id="lyAll" title="Xóa tất cả các lớp">Xóa hết</button>
             </div>
-            <div class="hint">Bấm tên lớp để chọn (Ctrl / Shift: chọn nhiều), kéo thả để đổi thứ tự. Lớp ở đầu danh sách nằm trên cùng bản đồ.</div>
+            <div class="hint">Bấm tên lớp để chọn (Ctrl / Shift: chọn nhiều), kéo thả để đổi thứ tự. Lớp ở đầu danh sách
+              nằm trên cùng bản đồ.</div>
             <div id="files"><small style="color:var(--mute)">Chưa có file nào.</small></div>
           </div>
           <div class="sec">
             <h2>Tìm kiếm</h2>
-            <div class="grid3"><input id="qTo" type="text" inputmode="numeric" placeholder="Số tờ" title="Số tờ bản đồ"><input id="qThua" type="text" placeholder="Số thửa" title="Số thửa (vd 25, 25a)"><input id="qChu" type="text" placeholder="Tên chủ" title="Tên chủ sử dụng (không phân biệt hoa/thường, dấu)"></div>
-            <input id="q" type="text" placeholder="Tìm chung: nhãn, giá trị thuộc tính…" style="width:100%;margin-top:4px">
+            <div class="grid3"><input id="qTo" type="text" inputmode="numeric" placeholder="Số tờ"
+                title="Số tờ bản đồ"><input id="qThua" type="text" placeholder="Số thửa"
+                title="Số thửa (vd 25, 25a)"><input id="qChu" type="text" placeholder="Tên chủ"
+                title="Tên chủ sử dụng (không phân biệt hoa/thường, dấu)"></div>
+            <input id="q" type="text" placeholder="Tìm chung: nhãn, giá trị thuộc tính…"
+              style="width:100%;margin-top:4px">
             <div class="hint" id="resCount"></div>
             <div id="results"></div>
           </div>
@@ -753,7 +1362,8 @@
                 <span>ωZ (″)</span><input class="p7" id="p_rz" type="number" step="any">
                 <span>k (ppm)</span><input class="p7" id="p_ds" type="number" step="any">
               </div>
-              <div style="margin-top:8px;color:var(--mute);font-size:12px">Dịch gốc DGN (m) — chỉ dùng khi file có gốc tọa
+              <div style="margin-top:8px;color:var(--mute);font-size:12px">Dịch gốc DGN (m) — chỉ dùng khi file có gốc
+                tọa
                 độ giả định; để trống = tự động</div>
               <div class="grid2"><span>ΔY (Đông)</span><input id="goE" type="number" step="any"><span>ΔX
                   (Bắc)</span><input id="goN" type="number" step="any"></div>
@@ -801,7 +1411,8 @@
           </div>
           <div class="sec fold closed">
             <h2>Thông tin thửa</h2>
-            <div id="dbInfo"><small style="color:var(--mute)">Thêm CSDL cùng tên bản vẽ (.gtp, .mdb, .accdb, .sqlite, .xlsx/.csv xuất từ gCadas/VietMap) để
+            <div id="dbInfo"><small style="color:var(--mute)">Thêm CSDL cùng tên bản vẽ (.gtp, .mdb, .accdb, .sqlite,
+                .xlsx/.csv xuất từ gCadas/VietMap) để
                 hiện lớp thửa riêng của CSDL (hình thửa / tâm thửa, chủ sử dụng…)</small></div>
             <div id="dbForm" hidden>
               <div class="grid2" style="margin-top:6px">
@@ -824,7 +1435,8 @@
               <span>B (vĩ độ)</span><input id="cvB" type="number" step="any" placeholder="12.6589641">
               <span>L (kinh độ)</span><input id="cvL" type="number" step="any" placeholder="108.0414720">
             </div>
-            <div style="display:flex;gap:6px;margin-top:6px"><button id="cvToBL">X,Y → B,L</button><button id="cvToXY">B,L
+            <div style="display:flex;gap:6px;margin-top:6px"><button id="cvToBL">X,Y → B,L</button><button
+                id="cvToXY">B,L
                 → X,Y</button><button id="cvShow">Hiện trên bản đồ</button></div>
             <div id="cvOut" style="font:12px ui-monospace,Consolas,monospace;margin-top:4px;color:var(--mute)"></div>
           </div>
@@ -832,7 +1444,8 @@
             <h2>Thư viện ký hiệu (THUVIEN)</h2>
             <div id="libInfo" style="font-size:12px;color:var(--mute)">Đang nạp thư viện…</div>
             <div style="display:flex;gap:6px;margin-top:6px"><button id="libAdd"
-                title=".rsc kiểu đường/phông · .tbl bảng màu MicroStation · .geojson bảng màu loại đất (MaLD, Hex)">➕ Nạp
+                title=".rsc kiểu đường/phông · .tbl bảng màu MicroStation · .geojson bảng màu loại đất (MaLD, Hex)">➕
+                Nạp
                 thêm .rsc / .tbl / bảng màu LĐ</button><button id="libClr"
                 title="Bỏ các file đã nạp thêm, chỉ giữ thư viện dựng sẵn">↺ Mặc định</button></div>
             <input id="libIn" type="file" multiple hidden accept=".rsc,.tbl,.geojson,.json">
@@ -840,15 +1453,23 @@
         </div>
       </div>
       <div id="logBar">
-        <div id="logHd"><b>Nhật ký</b> <span id="logLast"></span> <span id="logN"></span> <span id="logCaret">▴</span></div>
+        <div id="logHd"><b>Nhật ký</b> <span id="logLast"></span> <span id="logN"></span> <span id="logCaret">▴</span>
+        </div>
         <div id="log"></div>
       </div>
     </aside>
-    <div id="map"><div id="mapTitle"><b>Khu vực đo Xã Ia Chim, tỉnh Quảng Ngãi - TDMAP.PRO.VN</b><small id="mapSub"></small></div></div>
+    <div id="map">
+      <div id="mapTitle"><b>Khu vực đo Xã Ia Chim, tỉnh Quảng Ngãi - TDMAP.PRO.VN</b><small id="mapSub"></small></div>
+      <div id="pinHint"><span>📍 Chạm hoặc bấm lên bản đồ để ghim vị trí</span><button type="button"
+          id="pinHintCancel">Hủy</button></div>
+      <div id="pinPanel" aria-label="Vị trí đã ghim"></div>
+      <div id="pinCard" aria-label="Thông tin vị trí đã ghim"></div>
+    </div>
   </div>
   <button id="toggle">☰ Lớp</button>
   <div id="coord">—</div>
   <div id="busy"></div>
+  <div id="pinToast"></div>
 
   <script>
     // mdb-reader 3.2.0 (MIT, github.com/andipaetzold/mdb-reader) + polyfill Buffer, nén gzip, base64
@@ -880,7 +1501,7 @@
 
     // Mã xã (ĐVHC 5 chữ số, sau sắp xếp 2025) → kinh tuyến trục VN-2000: 3.321 xã, mỗi nhóm = các mã nối liền (5 ký tự/mã).
     // Nguồn: KTT_VN2000_pack/ktt_vn2000.json (TT 26/2024/TT-BTNMT PL01, CV 991/BNNMT-QLĐĐ)
-    const XA_KTT_RAW = {"103.0":"0312703151031580316003162031630316403166031690317203175031760318103193031940319903202032030320803214032170322003226032410324403253032560326003268032830329503301033130331603325033280333403349033520335603358033680337003382033850338803390033940340503408034240343003433034340343903442034450345103460034630346603472034780348703503035080351703529035320353803544035490356203571035830359503598036010361303616036180363703640","104.0":"036460366403670036790368803694037030371203721037240372703754037570376003763037810378403799038080381403820038470385003856038620386803871038800389203901039070391003922039430395803961039700397903980039820398503997040000400604018040330404504048040570407504078040870409604099041050410804117041230413204136041440415904168041710418304186041950420404210042190422204228042310424004246","104.5":"307423076030766307693078130787307903079330796308113081430817308233082630835308383085030856308743088030886308983090430910309283093430943309493095230958309703098230985309883100631012310183102431027310313103631042310513106431069310783110531108320023201432025320413204432047320593206232065320693207132083320923209532098321043211032119321283213432137321403215232155321613216732182321853218832191322013220632212322143221832227322363224432248","104.75":"02647026710268002683026860269502701027070272502728027460275202761027820278802809028240283902842028480286902890028960290202905029080292302926029470295302962029680298902998030040300603013030370304303046030610307603082030850309103103031060312104252042730427904288043030430904336043420434504363043750438104387043990440204423044290444104450044560446204465044740448904492044980453104537045430456404576045850460304606046090463004636046510466004663046720468104693046990470504711047140471704726047440475007894079000790907918079420794807954079690799607999080230803808053080710811008113081340814308152081730820308209082180822708230082360824508254082750829008296083050831108323083380834108344083770839808416084310843408443084670847908494085000851508521085270854208545085600856608584085900859308611086140862008632086350865608662086740868616681166901670216708167321673816744167501675616774167771679216801168041681316816168191682216828168311683416837168491685516858168701687616882168851690316906169091691216933169361693916941169511696916972169751701117017170291703217035170441705617059170711707717089171101712517128171431714917170171761717917212172241723017239172421724817254172631726617272172781728417287173051732617329173351734417357173651738017395174161741917443174641747617479174881750617515175211752417530175601756917605176111762317641176621767717689177071771317722177281774317759177701777917791178181782717833178421785417857178661787817920179351794417950179711798918001180071802818040302923030130307303133031630325303373034130346303523036730376303773038530388304033040630409304213043030436304453046330469304783048130487305023050530520305263053830544305473056830577305803058930595306043060730619306283063130643306583066430673306823068530688306913069730709","105.0":"0000400008000250007000082000910009700103001180012700136001450016000166001750019000199002260022900235002560028300292003010031600322003280033100337003400035200364003670037600382003850043000433004540046600475004930050800541005620056500577005920059800602006110061300619006220063400637006400064300664006790068504930087070871608740087460876108770087730878208788088120882408842088480886608869088720889608905089110891408923089350894408950089710897408980089950902209025090400904309052090640907609079091000910609112091540955209556095620956809574096040961609619096340966109664096760969409700097060971509739097720978409787098170983209856098710987709886098950991009931099520995509982099881000310015100301004510072100811009610114101261014410180101831021010231102371027310279103301034210354103691040210417104411045910465104891328513291133181332413330133361334813363133661338413393133961340213420134351344413456134741348313489134951350113504135311354013558135731357913591135941359713609136271432914359143621436514371143891440114404144071442814434144521445814464144821448814494145001452414533145601456314566146081461114614146201462314638146471465314674146771469814701147251472814743147461475814797148121481814845148481485414857148601486314864148661486914872148751487814890148961490214908149231493214950149531495614959149741498015001150071501015013150161501915022150251503115034150431504915055150581506115085150911510615112151241512715142151481516315178151871519015199152111522915250152711527415286152981531615349153611538215409154121542115442154481545715469154991550515520155441555315568155741559215607156101562215628156341564315646156581566115664156671568215715157241575415763157661577215778157961582015835158531586515880158891591015925159611597615991160001601216021160331607216078160931610816114161381614416171161741617716186162131622216225162281623416249162581626416273162791629716309163421634816363163691637816417164381648016489164981651616522165311654016543165491656116576165911659416597166091662416636166451665429869298842988829905299262992929938299442995429955299712997829983299923000130010300193002530028300343003730043300463005530061300733007630085300883011230118301303015430157301633016930178301843020830214302263023530244302533025931120311353114731150311533115731162311683117431183311863120131207312133121731228312313123231237312463124931255312583126131264312733128231288312943129931309313153132131333313383134031342313483136031366313693137831393313963139931408314113142031426314323144131453314593146531471314733148031489314923149531825318343184031843318493185831864318673187631882318853189131894319003190631918319273194231951319573197231975319853198831993","105.5":"0069100694007000070600715007210073300745007630076900778007870080200808008170082000829008320084700859008650087100874008830088900892009010091300919009220092500928009370095200958009670097000976009820098500991009940100601012010210102401033010510105701075010840109001096011080111701141011440114701153011560116501171011800119201201012160122501234012370124301246012550126109169091870919009193092020920509208092380924709253092650928609292092950930109313093190932509334093400934309349093670937009379093850940009409094270943009433094450945409466094690947509487094960949909523095291050710525105321053710543105461054910552105701057310603106061061510633106421064510660106751067810705107141072610729107441075010756107921080410813108161083710843108461088210888108911090310909109301094510966109721099310999110021102011050110651107411086111131113111140111461116411167112031121811224112391124211254112571128411953119771198011983119921199512004120191202512031120491206412070120731209112103121271213312142121481216612184121961220512223122381224712271122801228612313123221233712361123641239112406124241242712452124541246612472124991251112517125231252612532125771258312586125951261312619126311263412676126851268812694127001273612745127541276312775127931281712826128501285912862128651290412916129191292212943129611297012988130031302113039130571306313066130751309313096131201313213141131591318313186131921321913222132251324613264132791366913684136931369913708137411375013753137771378613795138071382213834138641387013879138911389413900139181392713939139571396613972139841398714005140111401414026140381405314056140621407114077140891409514104141221416114167141791418214194142031421214215142181422114236142481428114287143081807318100181151811818133181601816318172181841819618199182021822318229182441826218277183041831318322183281835218364183731839418406184091841818436184661848118484184961850218523185321854418547185501856218568185831858618601186041861918628186341865218667186731867618682186851873618739187421874818754187661877518781187871879018814188231883218838188442545925480254862548925498255102551625522255252553125534255492555225567255732557925585255882559125606256212563025633256452565425657256632566625672256812568425702257082571125729257322924229254292632926629275292782928729302293082931729329293352934129362293652937129374293862939829407294102941329416294192943129446294552946129467294762948929491294972950629512295132951629518295302953329536295512955729566295842959029593296022961129623296382964129653296592966829677296832969829701297132971929728297342974029767297702977129785297882980029812298212983029836298452985731507315103152831531315373154031552315613156731569315703157931582315913159431603316153163331639316453165431666316733167531679316843168731699317083171731723317263173231741317533175631759317773178331789317953180431810","105.75":"01273012790128801290012940129701304013180132101324013270133601339013510135401360013630136601387013920139301414014380144701456014650147701489015010152501537015520155801561015760159401618016360164801654016600169901708017260172901738017470176801774017770178601789017920179501807018221131111329113591138311407114111141311443114461145511473114881150311506115331154211557115601158111593116021161711629116351164711668116741168011689116921171311725117281173711749117551176111779117911180611809118241183611842118481187511887119111191411948257472575025760257682577125777257802579225807258132581925822258372584025843258462584925858258642586725882258882589125906259092591225915259202594225945259512596625969259752597825987267372674026743267582676726773267822678526791268002680326809268242683326842268482685726860268762687826882268842689026898269052691126929269442695626968269772698326995270042700727013270192702227028270312704327058270732709427097271122713927142271542716327169271902721127226272322723827259272652728627301273162734327349273642736727373274182742427427274392744227448274572746027475274782748427487274962750827511275262754127544275532755927568275772759227595276012760427610276192762827637276552765827664276672767327676276942771227715277212772727736277482775727763277752778727793278112781727823278262783827841278562786527868278772788927898279072792527931279372794327952279642797627979279912799428003280152801828036280512806628072280752808728093281082811428126281322813828144281592816528177282012820728210282222822528243282492826128270282732828528297283062831528321283272833628345283602836628378283932840528414284262842928435284362843928444284562846828471284772850128504285162851928525285372854328564285762858228594286032861528627286332864828651286602866328678286872869328696287022872028723287292873828747287562877728783287892880728810288402885828861288702887928894289012890328915289212894528948289572896928981289842898728993289962902029029290442905029062290772908329089291042910729110291222912529137291432915829167291822919129194292212922429227","106.0":"022120221502221022390224502248022600226602269022870229602302023050230802317023200233202350023530235902365023740238002392023980240402407024190242502434024370244902455024580247002473024940250902512025240253002536025450254802554025720257802608026110262002623047920479504828048310484604849048730487604891048940489704924049600497804990050140504705068050860508905092051160512805134051520515805191052000520605212052450525105266052870529005293053050532305329053470535305362053860539205395054251885918871188801890118904189191892218943189491895218958189851899118997190091902119030190331905119057190661907519093191111912619138191411914719159191981920419207192251923719246192491925519288192911930919318","106.25":"1933319351193601936319366193721940519414194291943219435194411946219483194891949519496195011953719555195641956719588195941959719603196241963919645196541966919681196991970219735197411974225195252102521725220252222522525231252462525225255252612526725270252792528025292252942530325308253092531825326253332534525349253512535725363253782538725390253962539925402254052541725420254322544125450","106.5":"0184001843018490186401879018820189401906019120192101933019360194201954019570196001969019810200802014020200202602038020440207102083020860210102104021070211602143021520215502176021850219105443054550546705482054880550005503055180552805533055420555105563055690558105587056020560505611056200563205641056620566505674056800569205707057100571605719057220572505740057460575505773057760578805800058090581805830058450585105857058600588105890058990590805917059230594105953","107.0":"0721007228072460726407282072880729407306073300733307339073510737507381073990742007432074440745007462074860748907492074980751907525075310753407537075430755207573075820759407603076120761507616076210762707642076540766307672076810768207696076990773507738077740777707795077980782207840078640787019753197741977719789198041981319815198191982819831198581986719873198851990019909199181993019942199451996019969199751999620014200172003520044200502005620071201012010720122201312013720140201612017920182","107.25":"0597705983059860600106004060190603706040060460605806073060760607906085060910610306112061150612406148061510615406172061840618706196062110622006253062800628606298063130631606325063370634906364063670637606385063910640006415064270643606445064570646306475064810649606505065170652606529065410656506577066010660706613066160662506637","107.5":"232842329323302233172333223341233442335623365233682337423377233832339223401234162341923425234282343023446234552347323476234792348523497235002350423510235122351523527235302353423535235362353823548","107.75":"0665206658066610667306676066850668806706067090671206724067330673606757067600677806781067930679906811068200683206838068410685606862068740687706886068950691306922069310694606967069700697906985069940703007054070600706907081070900709307114071320713507147071680718007183071922019420197202002020920242202572026020263202752028520305203082031420320203322033320335203412035020356203642038020392204012041020413204342044320455204582046720476204852049420500205062051520539205422055120557205692057520579205872059920611206232063520641206502065620662206692069520698207042070720710207162072220728207342074020752207672077020779207912079420818208272083620848208542085720875208782090020908209202092320929209382094120944209502095920965209712097720984209922100424778247812478724805248202482324829248412484624848248532486824871248752487724883248862489524907249162493124934249432495524958249672497624985249882499125000250072501525018250362504225051250542505725063250842509325099251052511425126251352513825159251622518025993260052601726020260412606826080260892609826104261132611626119261222613426158261702617326179261882620626209262152622126227262482625426278262812629626299263112632626332263412634726359263622636826374263772638026383263892641326422264252642826434264462645826461264852649126503265062652626536265422654526560265662657226575265842659026596266082661726620266322663826641266472665626659266622668026686267042671026713267252672826732","108.0":"210252102821034210402106121085211002110921115211242112721136211542115721172211812119621205212112122021235212382124421250212892129221307213192132521334213402134321349213612136421370213852138821400214092142121433214392145121457214722147821484214902149621499215202152321529215382154823326","108.25":"215532158321589215922160121607216092161621622216282163721640216552166121664216702167321688216972170321715217272173021733217392175121757217692177521786217872179621805218082181721820218292183521853218592186821871218802189221901219072191021925219342194021943219522196421970219852199421997220062233322366223902240222411224202242322432224352245322465224802248922498225042251622525225282254622552225582256122576225912259722609226122261522624226482265122657226602267222678227022270822714227202273222736227382274122759227802278622795228012281022813228222282822834228402284622849228522286122870228732288822891228972290022909","108.5":"220152204522051220572206022075220762208122090220962211122114221202213222147221532216522171221772219222207222222222522237222402225022255222582226122276222852229122303223192291822924229332294522954229602296322969229722297822981230052300823020230232303223041230532305923065230742308623089230952311023122231282313423143231492315223158231732318823191231942320023227232302323123235232362324623266232722356323575235842358623590236022361123614236172362923638236442364723650236682367423677236832370123710237142372223728237342374923764237672377623782237882379423798237992381223818238242383023833238392384223851238572386623869238722388123884238872389623908239112391723926239352393823941239422394723954239712397723986239952400724013240222402824043240442404924061240652407324076241002410924112241212413324154241632416924175241812418424187241932420824211242142421724221242292423524241242502425924265242772428024286243012430524310243132431624328243402434324346243522436424373243762440024403244062441224415244332443624444244452444824454244722447824484244902449624502245052452624529245382454024544245592456124568245802459524598246042460724611246152461624617246202463124637246402464624649246642467024678246822468824697247032471224717247182472224730247332473624739247482475124760"};
+    const XA_KTT_RAW = { "103.0": "0312703151031580316003162031630316403166031690317203175031760318103193031940319903202032030320803214032170322003226032410324403253032560326003268032830329503301033130331603325033280333403349033520335603358033680337003382033850338803390033940340503408034240343003433034340343903442034450345103460034630346603472034780348703503035080351703529035320353803544035490356203571035830359503598036010361303616036180363703640", "104.0": "036460366403670036790368803694037030371203721037240372703754037570376003763037810378403799038080381403820038470385003856038620386803871038800389203901039070391003922039430395803961039700397903980039820398503997040000400604018040330404504048040570407504078040870409604099041050410804117041230413204136041440415904168041710418304186041950420404210042190422204228042310424004246", "104.5": "307423076030766307693078130787307903079330796308113081430817308233082630835308383085030856308743088030886308983090430910309283093430943309493095230958309703098230985309883100631012310183102431027310313103631042310513106431069310783110531108320023201432025320413204432047320593206232065320693207132083320923209532098321043211032119321283213432137321403215232155321613216732182321853218832191322013220632212322143221832227322363224432248", "104.75": "02647026710268002683026860269502701027070272502728027460275202761027820278802809028240283902842028480286902890028960290202905029080292302926029470295302962029680298902998030040300603013030370304303046030610307603082030850309103103031060312104252042730427904288043030430904336043420434504363043750438104387043990440204423044290444104450044560446204465044740448904492044980453104537045430456404576045850460304606046090463004636046510466004663046720468104693046990470504711047140471704726047440475007894079000790907918079420794807954079690799607999080230803808053080710811008113081340814308152081730820308209082180822708230082360824508254082750829008296083050831108323083380834108344083770839808416084310843408443084670847908494085000851508521085270854208545085600856608584085900859308611086140862008632086350865608662086740868616681166901670216708167321673816744167501675616774167771679216801168041681316816168191682216828168311683416837168491685516858168701687616882168851690316906169091691216933169361693916941169511696916972169751701117017170291703217035170441705617059170711707717089171101712517128171431714917170171761717917212172241723017239172421724817254172631726617272172781728417287173051732617329173351734417357173651738017395174161741917443174641747617479174881750617515175211752417530175601756917605176111762317641176621767717689177071771317722177281774317759177701777917791178181782717833178421785417857178661787817920179351794417950179711798918001180071802818040302923030130307303133031630325303373034130346303523036730376303773038530388304033040630409304213043030436304453046330469304783048130487305023050530520305263053830544305473056830577305803058930595306043060730619306283063130643306583066430673306823068530688306913069730709", "105.0": "0000400008000250007000082000910009700103001180012700136001450016000166001750019000199002260022900235002560028300292003010031600322003280033100337003400035200364003670037600382003850043000433004540046600475004930050800541005620056500577005920059800602006110061300619006220063400637006400064300664006790068504930087070871608740087460876108770087730878208788088120882408842088480886608869088720889608905089110891408923089350894408950089710897408980089950902209025090400904309052090640907609079091000910609112091540955209556095620956809574096040961609619096340966109664096760969409700097060971509739097720978409787098170983209856098710987709886098950991009931099520995509982099881000310015100301004510072100811009610114101261014410180101831021010231102371027310279103301034210354103691040210417104411045910465104891328513291133181332413330133361334813363133661338413393133961340213420134351344413456134741348313489134951350113504135311354013558135731357913591135941359713609136271432914359143621436514371143891440114404144071442814434144521445814464144821448814494145001452414533145601456314566146081461114614146201462314638146471465314674146771469814701147251472814743147461475814797148121481814845148481485414857148601486314864148661486914872148751487814890148961490214908149231493214950149531495614959149741498015001150071501015013150161501915022150251503115034150431504915055150581506115085150911510615112151241512715142151481516315178151871519015199152111522915250152711527415286152981531615349153611538215409154121542115442154481545715469154991550515520155441555315568155741559215607156101562215628156341564315646156581566115664156671568215715157241575415763157661577215778157961582015835158531586515880158891591015925159611597615991160001601216021160331607216078160931610816114161381614416171161741617716186162131622216225162281623416249162581626416273162791629716309163421634816363163691637816417164381648016489164981651616522165311654016543165491656116576165911659416597166091662416636166451665429869298842988829905299262992929938299442995429955299712997829983299923000130010300193002530028300343003730043300463005530061300733007630085300883011230118301303015430157301633016930178301843020830214302263023530244302533025931120311353114731150311533115731162311683117431183311863120131207312133121731228312313123231237312463124931255312583126131264312733128231288312943129931309313153132131333313383134031342313483136031366313693137831393313963139931408314113142031426314323144131453314593146531471314733148031489314923149531825318343184031843318493185831864318673187631882318853189131894319003190631918319273194231951319573197231975319853198831993", "105.5": "0069100694007000070600715007210073300745007630076900778007870080200808008170082000829008320084700859008650087100874008830088900892009010091300919009220092500928009370095200958009670097000976009820098500991009940100601012010210102401033010510105701075010840109001096011080111701141011440114701153011560116501171011800119201201012160122501234012370124301246012550126109169091870919009193092020920509208092380924709253092650928609292092950930109313093190932509334093400934309349093670937009379093850940009409094270943009433094450945409466094690947509487094960949909523095291050710525105321053710543105461054910552105701057310603106061061510633106421064510660106751067810705107141072610729107441075010756107921080410813108161083710843108461088210888108911090310909109301094510966109721099310999110021102011050110651107411086111131113111140111461116411167112031121811224112391124211254112571128411953119771198011983119921199512004120191202512031120491206412070120731209112103121271213312142121481216612184121961220512223122381224712271122801228612313123221233712361123641239112406124241242712452124541246612472124991251112517125231252612532125771258312586125951261312619126311263412676126851268812694127001273612745127541276312775127931281712826128501285912862128651290412916129191292212943129611297012988130031302113039130571306313066130751309313096131201313213141131591318313186131921321913222132251324613264132791366913684136931369913708137411375013753137771378613795138071382213834138641387013879138911389413900139181392713939139571396613972139841398714005140111401414026140381405314056140621407114077140891409514104141221416114167141791418214194142031421214215142181422114236142481428114287143081807318100181151811818133181601816318172181841819618199182021822318229182441826218277183041831318322183281835218364183731839418406184091841818436184661848118484184961850218523185321854418547185501856218568185831858618601186041861918628186341865218667186731867618682186851873618739187421874818754187661877518781187871879018814188231883218838188442545925480254862548925498255102551625522255252553125534255492555225567255732557925585255882559125606256212563025633256452565425657256632566625672256812568425702257082571125729257322924229254292632926629275292782928729302293082931729329293352934129362293652937129374293862939829407294102941329416294192943129446294552946129467294762948929491294972950629512295132951629518295302953329536295512955729566295842959029593296022961129623296382964129653296592966829677296832969829701297132971929728297342974029767297702977129785297882980029812298212983029836298452985731507315103152831531315373154031552315613156731569315703157931582315913159431603316153163331639316453165431666316733167531679316843168731699317083171731723317263173231741317533175631759317773178331789317953180431810", "105.75": "01273012790128801290012940129701304013180132101324013270133601339013510135401360013630136601387013920139301414014380144701456014650147701489015010152501537015520155801561015760159401618016360164801654016600169901708017260172901738017470176801774017770178601789017920179501807018221131111329113591138311407114111141311443114461145511473114881150311506115331154211557115601158111593116021161711629116351164711668116741168011689116921171311725117281173711749117551176111779117911180611809118241183611842118481187511887119111191411948257472575025760257682577125777257802579225807258132581925822258372584025843258462584925858258642586725882258882589125906259092591225915259202594225945259512596625969259752597825987267372674026743267582676726773267822678526791268002680326809268242683326842268482685726860268762687826882268842689026898269052691126929269442695626968269772698326995270042700727013270192702227028270312704327058270732709427097271122713927142271542716327169271902721127226272322723827259272652728627301273162734327349273642736727373274182742427427274392744227448274572746027475274782748427487274962750827511275262754127544275532755927568275772759227595276012760427610276192762827637276552765827664276672767327676276942771227715277212772727736277482775727763277752778727793278112781727823278262783827841278562786527868278772788927898279072792527931279372794327952279642797627979279912799428003280152801828036280512806628072280752808728093281082811428126281322813828144281592816528177282012820728210282222822528243282492826128270282732828528297283062831528321283272833628345283602836628378283932840528414284262842928435284362843928444284562846828471284772850128504285162851928525285372854328564285762858228594286032861528627286332864828651286602866328678286872869328696287022872028723287292873828747287562877728783287892880728810288402885828861288702887928894289012890328915289212894528948289572896928981289842898728993289962902029029290442905029062290772908329089291042910729110291222912529137291432915829167291822919129194292212922429227", "106.0": "022120221502221022390224502248022600226602269022870229602302023050230802317023200233202350023530235902365023740238002392023980240402407024190242502434024370244902455024580247002473024940250902512025240253002536025450254802554025720257802608026110262002623047920479504828048310484604849048730487604891048940489704924049600497804990050140504705068050860508905092051160512805134051520515805191052000520605212052450525105266052870529005293053050532305329053470535305362053860539205395054251885918871188801890118904189191892218943189491895218958189851899118997190091902119030190331905119057190661907519093191111912619138191411914719159191981920419207192251923719246192491925519288192911930919318", "106.25": "1933319351193601936319366193721940519414194291943219435194411946219483194891949519496195011953719555195641956719588195941959719603196241963919645196541966919681196991970219735197411974225195252102521725220252222522525231252462525225255252612526725270252792528025292252942530325308253092531825326253332534525349253512535725363253782538725390253962539925402254052541725420254322544125450", "106.5": "0184001843018490186401879018820189401906019120192101933019360194201954019570196001969019810200802014020200202602038020440207102083020860210102104021070211602143021520215502176021850219105443054550546705482054880550005503055180552805533055420555105563055690558105587056020560505611056200563205641056620566505674056800569205707057100571605719057220572505740057460575505773057760578805800058090581805830058450585105857058600588105890058990590805917059230594105953", "107.0": "0721007228072460726407282072880729407306073300733307339073510737507381073990742007432074440745007462074860748907492074980751907525075310753407537075430755207573075820759407603076120761507616076210762707642076540766307672076810768207696076990773507738077740777707795077980782207840078640787019753197741977719789198041981319815198191982819831198581986719873198851990019909199181993019942199451996019969199751999620014200172003520044200502005620071201012010720122201312013720140201612017920182", "107.25": "0597705983059860600106004060190603706040060460605806073060760607906085060910610306112061150612406148061510615406172061840618706196062110622006253062800628606298063130631606325063370634906364063670637606385063910640006415064270643606445064570646306475064810649606505065170652606529065410656506577066010660706613066160662506637", "107.5": "232842329323302233172333223341233442335623365233682337423377233832339223401234162341923425234282343023446234552347323476234792348523497235002350423510235122351523527235302353423535235362353823548", "107.75": "0665206658066610667306676066850668806706067090671206724067330673606757067600677806781067930679906811068200683206838068410685606862068740687706886068950691306922069310694606967069700697906985069940703007054070600706907081070900709307114071320713507147071680718007183071922019420197202002020920242202572026020263202752028520305203082031420320203322033320335203412035020356203642038020392204012041020413204342044320455204582046720476204852049420500205062051520539205422055120557205692057520579205872059920611206232063520641206502065620662206692069520698207042070720710207162072220728207342074020752207672077020779207912079420818208272083620848208542085720875208782090020908209202092320929209382094120944209502095920965209712097720984209922100424778247812478724805248202482324829248412484624848248532486824871248752487724883248862489524907249162493124934249432495524958249672497624985249882499125000250072501525018250362504225051250542505725063250842509325099251052511425126251352513825159251622518025993260052601726020260412606826080260892609826104261132611626119261222613426158261702617326179261882620626209262152622126227262482625426278262812629626299263112632626332263412634726359263622636826374263772638026383263892641326422264252642826434264462645826461264852649126503265062652626536265422654526560265662657226575265842659026596266082661726620266322663826641266472665626659266622668026686267042671026713267252672826732", "108.0": "210252102821034210402106121085211002110921115211242112721136211542115721172211812119621205212112122021235212382124421250212892129221307213192132521334213402134321349213612136421370213852138821400214092142121433214392145121457214722147821484214902149621499215202152321529215382154823326", "108.25": "215532158321589215922160121607216092161621622216282163721640216552166121664216702167321688216972170321715217272173021733217392175121757217692177521786217872179621805218082181721820218292183521853218592186821871218802189221901219072191021925219342194021943219522196421970219852199421997220062233322366223902240222411224202242322432224352245322465224802248922498225042251622525225282254622552225582256122576225912259722609226122261522624226482265122657226602267222678227022270822714227202273222736227382274122759227802278622795228012281022813228222282822834228402284622849228522286122870228732288822891228972290022909", "108.5": "220152204522051220572206022075220762208122090220962211122114221202213222147221532216522171221772219222207222222222522237222402225022255222582226122276222852229122303223192291822924229332294522954229602296322969229722297822981230052300823020230232303223041230532305923065230742308623089230952311023122231282313423143231492315223158231732318823191231942320023227232302323123235232362324623266232722356323575235842358623590236022361123614236172362923638236442364723650236682367423677236832370123710237142372223728237342374923764237672377623782237882379423798237992381223818238242383023833238392384223851238572386623869238722388123884238872389623908239112391723926239352393823941239422394723954239712397723986239952400724013240222402824043240442404924061240652407324076241002410924112241212413324154241632416924175241812418424187241932420824211242142421724221242292423524241242502425924265242772428024286243012430524310243132431624328243402434324346243522436424373243762440024403244062441224415244332443624444244452444824454244722447824484244902449624502245052452624529245382454024544245592456124568245802459524598246042460724611246152461624617246202463124637246402464624649246642467024678246822468824697247032471224717247182472224730247332473624739247482475124760" };
     let XA_KTT = null;
     function kttOfXa(code) {
       const c = String(code == null ? '' : code).trim().replace(/^0+(?=\d{5,})/, '').padStart(5, '0');
@@ -1067,36 +1688,75 @@
       const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), u32 = o => dv.getUint32(o, true), u16 = o => dv.getUint16(o, true);
       const ss = 1 << u16(0x1e), mss = 1 << u16(0x20), so = s => (s + 1) * ss, END = 0xfffffffa;
       const difat = []; for (let i = 0; i < 109; i++) difat.push(u32(0x4c + i * 4));
-      for (let d = u32(0x44), k = 0; k < u32(0x48) && d < END; k++) { for (let i = 0; i < ss / 4 - 1; i++) difat.push(u32(so(d) + i * 4)); d = u32(so(d) + ss - 4); }
-      const fat = []; for (let i = 0; i < u32(0x2c); i++) { const s = difat[i]; for (let j = 0; j < ss / 4; j++) fat.push(u32(so(s) + j * 4)); }
-      const chain = (s, t) => { const o = []; while (s < END && o.length < 1e7) { o.push(s); s = t[s]; } return o; };
-      const big = (s, len) => { const o = new Uint8Array(len); let p = 0; for (const c of chain(s, fat)) { const n = Math.min(ss, len - p); if (n <= 0) break; o.set(u8.subarray(so(c), so(c) + n), p); p += n; } return o; };
-      const dir = big(u32(0x30), chain(u32(0x30), fat).length * ss), ddv = new DataView(dir.buffer), ents = [];
-      for (let o = 0; o + 128 <= dir.length; o += 128) {
-        const nl = ddv.getUint16(o + 64, true); let nm = ''; for (let i = 0; i < nl / 2 - 1; i++) nm += String.fromCharCode(ddv.getUint16(o + i * 2, true));
-        ents.push({ nm, t: dir[o + 66], l: ddv.getUint32(o + 68, true), r: ddv.getUint32(o + 72, true), c: ddv.getUint32(o + 76, true), s: ddv.getUint32(o + 116, true), z: ddv.getUint32(o + 120, true) });
+      for (let s = u32(0x44), n = u32(0x48); n > 0 && s < END; n--) {
+        const o = so(s); if (o + ss > u8.length) break;
+        for (let i = 0; i < ss / 4 - 1; i++) difat.push(u32(o + i * 4));
+        s = u32(o + ss - 4);
       }
-      const mf = []; if (u32(0x40)) { const b = big(u32(0x3c), chain(u32(0x3c), fat).length * ss), v = new DataView(b.buffer); for (let i = 0; i < b.length / 4; i++) mf.push(v.getUint32(i * 4, true)); }
-      const mini = ents[0].z ? big(ents[0].s, ents[0].z) : new Uint8Array(0), cut = u32(0x38);
-      const read = e => { if (e.z >= cut) return big(e.s, e.z); const o = new Uint8Array(e.z); let p = 0; for (const c of chain(e.s, mf)) { const n = Math.min(mss, e.z - p); if (n <= 0) break; o.set(mini.subarray(c * mss, c * mss + n), p); p += n; } return o; };
-      const S = new Map(), walk = (i, path, d) => { if (i >= ents.length || d > 64) return; const e = ents[i]; walk(e.l, path, d + 1); walk(e.r, path, d + 1); const p = path + '/' + e.nm; if (e.t === 2) S.set(p, e); else if (e.t === 1) walk(e.c, p, d + 1); };
-      walk(ents[0].c, '', 0);
+      const fat = [];
+      for (const s of difat) { if (s >= END) continue; const o = so(s); if (o + ss > u8.length) continue; for (let i = 0; i < ss; i += 4) fat.push(u32(o + i)); }
+      const chain = (s, tbl) => { const out = [], seen = new Set(); while (s < END && !seen.has(s) && out.length < 1e6) { seen.add(s); out.push(s); s = tbl[s] ?? END; } return out; };
+      const readS = (s, sz) => {
+        const cs = chain(s, fat), out = new Uint8Array(sz ?? cs.length * ss);
+        let p = 0; for (const c of cs) { const o = so(c), n = Math.min(ss, out.length - p); if (o + n <= u8.length && n > 0) out.set(u8.subarray(o, o + n), p); p += n; if (p >= out.length) break; }
+        return out;
+      };
+      const DV = b => new DataView(b.buffer, b.byteOffset, b.byteLength);
+      const dirB = readS(u32(0x30)), dirV = DV(dirB), cut = u32(0x38);
+      const mfatB = u32(0x3c) < END ? readS(u32(0x3c)) : new Uint8Array(0), mfatV = DV(mfatB), mfat = [];
+      for (let i = 0; i + 4 <= mfatB.length; i += 4) mfat.push(mfatV.getUint32(i, true));
+      const ents = [];
+      for (let o = 0; o + 128 <= dirB.length; o += 128) {
+        const nl = dirV.getUint16(o + 0x40, true), ty = dirB[o + 0x42];
+        let nm = ''; for (let i = 0; i + 2 <= Math.min(nl, 64); i += 2) { const c = dirV.getUint16(o + i, true); if (!c) break; nm += String.fromCharCode(c); }
+        ents.push({ nm, ty, L: dirV.getUint32(o + 0x44, true), R: dirV.getUint32(o + 0x48, true), C: dirV.getUint32(o + 0x4c, true), s: dirV.getUint32(o + 0x74, true), sz: dirV.getUint32(o + 0x78, true) });
+      }
+      const root = ents[0], mdata = root && root.s < END ? readS(root.s, root.sz) : new Uint8Array(0);
+      const readM = (s, sz) => {
+        const cs = chain(s, mfat), out = new Uint8Array(sz);
+        let p = 0; for (const c of cs) { const o = c * mss, n = Math.min(mss, out.length - p); if (o + n <= mdata.length && n > 0) out.set(mdata.subarray(o, o + n), p); p += n; if (p >= out.length) break; }
+        return out;
+      };
+      const S = new Map();
+      const walk = (i, pre, seen = new Set()) => {
+        if (i >= ents.length || seen.has(i)) return; seen.add(i);
+        const e = ents[i]; if (!e || !e.ty) return;
+        walk(e.L, pre, seen); walk(e.R, pre, seen);
+        const p = pre + '/' + e.nm;
+        if (e.ty === 2) S.set(p, e.sz < cut ? readM(e.s, e.sz) : readS(e.s, e.sz));
+        else if (e.ty === 1 && e.C < ents.length) walk(e.C, p, new Set());
+      };
+      if (root && root.C < ents.length) walk(root.C, '');
+      const w16 = (b, o, n) => { const v = DV(b); let s = ''; for (let i = 0; i < n && o + i * 2 + 2 <= b.length; i++) { const c = v.getUint16(o + i * 2, true); if (!c) break; s += String.fromCharCode(c); } return s; };
+      const links = (b, aw) => {
+        const out = [], v = DV(b);
+        for (let p = aw; p + 4 <= b.length;) {
+          const w = v.getUint16(p, true), id = v.getUint16(p + 2, true), n = ((w & 0xff) + 1) * 2;
+          if (!(w & 0x1000) || n < 4 || p + n > b.length) break;
+          out.push([id, p, n]); p += n;
+        }
+        return out;
+      };
       const inflate = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
       const pages = async re => {
-        const ks = [...S.keys()].filter(k => re.test(k)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })), out = [];
-        for (const k of ks) {
-          const raw = read(S.get(k)); if (raw.length <= 16) continue; const n = new DataView(raw.buffer).getUint32(0, true); let inf; try { inf = await inflate(raw.subarray(16)); } catch (_) { continue; }
-          const v = new DataView(inf.buffer); let o = 0;
-          for (let i = 0; i < n && o + 16 <= inf.length; i++) {
-            const r = o + 4, tf = v.getUint32(r, true), w = v.getUint32(r + 4, true) * 2; if (w < 12 || r + w > inf.length) break;
-            out.push({ type: tf & 0xffff, role: (tf >>> 29) & 3, aw: Math.min(v.getUint32(r + 8, true) * 2, w), rec: inf.subarray(r, r + w) }); o = r + w;
+        const out = [];
+        for (const [k, raw] of S) {
+          if (!re.test(k) || raw.length < 8) continue;
+          let buf = raw;
+          if (raw.length > 6 && raw[4] === 0x78 && ((raw[4] << 8) | raw[5]) % 31 === 0) { try { buf = await inflate(raw.subarray(4)); } catch (_) { continue; } }
+          else if (raw.length > 10 && raw[8] === 0x78 && ((raw[8] << 8) | raw[9]) % 31 === 0) { try { buf = await inflate(raw.subarray(8)); } catch (_) { continue; } }
+          const v = DV(buf);
+          for (let o = 0; o + 12 <= buf.length;) {
+            const h0 = v.getUint32(o, true), type = h0 & 0x7f;
+            const role = ((h0 & 0x8080) ? 2 : 0) | ([2, 7, 12, 14, 18, 19].includes(type) ? 1 : 0);
+            const len = v.getUint32(o + 4, true) * 2, aw = Math.min(v.getUint32(o + 8, true) * 2, len);
+            if (len < 12 || o + len > buf.length) break;
+            out.push({ type, role, aw, rec: buf.subarray(o, o + len) });
+            o += len;
           }
         }
         return out;
       };
-      const DV = b => new DataView(b.buffer, b.byteOffset, b.byteLength);
-      const w16 = (b, o, max) => { let s = ''; for (let i = o; i + 1 < b.length && i < o + max; i += 2) { const c = b[i] | (b[i + 1] << 8); if (!c) break; s += String.fromCharCode(c); } return s; };
-      const links = (b, aw) => { const L = []; for (let p = aw; p + 4 <= b.length;) { const w = b[p] | (b[p + 1] << 8), n = ((w & 0xff) + 1) * 2; if (!(w & 0x1000) || n < 4 || p + n > b.length) break; L.push([b[p + 2] | (b[p + 3] << 8), p, n]); p += n; } return L; };
       const X = { colors: null, fonts: new Map(), lsNames: new Map(), levels: new Map(), el: new Map() };
       // Bảng tên (Dgn^Nm): bảng màu (type 5), bảng phông / kiểu đường / level (type 95)
       for (const o of await pages(/^\/Dgn\^Nm\/\$\d+$/)) {
@@ -1367,6 +2027,7 @@
       $('#projStr').value = srcProj();
       const t = $('#crsType').value, chip = $('#crsChip');
       if (chip) chip.textContent = 'Hệ nguồn: ' + (t === 'vn3' || t === 'vn6' ? `VN-2000 ${t === 'vn6' ? '6°' : '3°'} · KTT ${dms(kttLon())} (${kttName()})` : $('#crsType').selectedOptions[0].textContent);
+      if (typeof refreshPinCard === 'function') refreshPinCard();
     }
 
     // Lưu/đọc 7 tham số + lựa chọn tỉnh (chỉ trên trình duyệt này)
@@ -1438,8 +2099,9 @@
 
     // ====== Bản đồ ======
     const map = L.map('map', { preferCanvas: true, zoomControl: true, maxZoom: 24, zoomSnap: 0.25 }).setView([14.3, 107.92], 12);
-    // Phóng vừa dữ liệu kín màn hình (chừa chỗ cho tiêu đề phía trên)
-    const fitData = b => map.fitBounds(b, { paddingTopLeft: [12, 72], paddingBottomRight: [12, 24], maxZoom: 19 });
+    // Phóng vừa dữ liệu kín màn hình (chừa chỗ cho tiêu đề phía trên); giữ nguyên góc nhìn khi mở link ghim chia sẻ
+    let sharedPinLock = false;
+    const fitData = (b, force) => { if (!force && sharedPinLock) return; map.fitBounds(b, { paddingTopLeft: [12, 72], paddingBottomRight: [12, 24], maxZoom: 19 }); };
     const renderer = L.canvas({ padding: 0.3, tolerance: 4 });
     const bases = {
       osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 24, maxNativeZoom: 19, attribution: '© OpenStreetMap' }),
@@ -1459,13 +2121,13 @@
       onAdd() {
         const d = L.DomUtil.create('div', 'leaflet-bar leaflet-control'), a = L.DomUtil.create('a', 'gps-btn', d);
         a.href = '#'; a.title = 'Vị trí của tôi (bấm lần nữa để tắt)'; a.setAttribute('role', 'button');
-        a.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+        a.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>';
         L.DomEvent.disableClickPropagation(d); L.DomEvent.on(a, 'click', e => { L.DomEvent.preventDefault(e); gpsToggle(a); });
         return d;
       }
     });
     new GpsCtl().addTo(map);
-    function gpsStop(a) { if (gpsWatch != null) navigator.geolocation.clearWatch(gpsWatch); gpsWatch = null; if (gpsDot) { map.removeLayer(gpsDot); map.removeLayer(gpsAcc); gpsDot = gpsAcc = null; } a.classList.remove('on'); }
+    function gpsStop(a) { if (gpsWatch != null) navigator.geolocation.clearWatch(gpsWatch); gpsWatch = null; if (gpsDot) { map.removeLayer(gpsDot); map.removeLayer(gpsAcc); gpsDot = gpsAcc = null; } a.classList.remove('on'); refreshPinCard(); }
     function gpsToggle(a) {
       if (gpsWatch != null) { if (gpsDot && !map.getBounds().contains(gpsDot.getLatLng())) { map.setView(gpsDot.getLatLng()); return; } gpsStop(a); return; }
       if (!navigator.geolocation || !window.isSecureContext) { alert('Trình duyệt không cho lấy vị trí: trang cần mở qua https.'); return; }
@@ -1477,13 +2139,620 @@
           gpsDot = L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1 }).addTo(map).bindPopup('');
         } else { gpsAcc.setLatLng(ll).setRadius(acc); gpsDot.setLatLng(ll); }
         let xy = ''; if (/^vn/.test($('#crsType').value)) try { const [e, n] = proj4('EPSG:4326', srcProj()).forward([ll.lng, ll.lat]); xy = `<br>X ${n.toFixed(3)} · Y ${e.toFixed(3)} (VN-2000 KTT ${dms(kttLon())})`; } catch (_) { }
-        gpsDot.setPopupContent(`<b>Vị trí của tôi</b><br>${ll.lat.toFixed(7)}, ${ll.lng.toFixed(7)} · sai số ±${Math.round(acc)} m${xy}`);
+        gpsDot.setPopupContent(`<b>Vị trí của tôi</b><br>${ll.lat.toFixed(7)}, ${ll.lng.toFixed(7)} · sai số ±${Math.round(acc)} m${xy}<div style="margin-top:6px"><button type="button" onclick="window.__pinHere(${ll.lat},${ll.lng},'Vị trí của tôi')">📍 Ghim vị trí này</button></div>`);
+        refreshPinCard();
         if (gpsFirst) { gpsFirst = false; map.setView(ll, Math.max(map.getZoom(), 18)); }
       }, err => {
         gpsStop(a);
         alert(err.code === 1 ? 'Chưa cho phép truy cập vị trí — bật quyền Vị trí cho trang này trong trình duyệt rồi bấm lại.' : 'Không lấy được vị trí: ' + err.message);
       }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
     }
+
+    // ====== Ghim vị trí như Google Maps (nhấn giữ / chuột phải / nút ghim, kéo thả chỉnh vị trí, lưu danh sách, chỉ đường, chia sẻ) ======
+    const PIN_STORE = 'webgis_pins_iachim_v1';
+    const PIN_COLORS = [
+      ['#ea4335', 'Đỏ'], ['#1a73e8', 'Xanh dương'], ['#188038', 'Xanh lá'], ['#f9ab00', 'Vàng cam'], ['#9334e6', 'Tím']
+    ];
+    let pinMode = false, pinSuppressClick = 0, pinToastTimer = null;
+    let tempPin = null, pinEditing = false, pinEditColor = '#ea4335';
+    var activePin = null;
+    let cancelLongPressPin = () => { };
+    let savedPins = [];
+    const pinMarkers = new Map();
+    let pinBtnEl = null, pinListBtnEl = null, pinBadgeEl = null;
+
+    function pinToast(msg) {
+      const t = $('#pinToast'); if (!t) return;
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(pinToastTimer); pinToastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    async function pinCopy(text, msg) {
+      try { await navigator.clipboard.writeText(text); pinToast(msg || 'Đã sao chép'); return true; } catch (_) { }
+      try {
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        pinToast(msg || 'Đã sao chép'); return true;
+      } catch (_) { pinToast('Không sao chép được'); return false; }
+    }
+    function pinProjInfo(lat, lng) {
+      const t = $('#crsType').value;
+      if (t === 'wgs') return null;
+      try {
+        const [e, n] = proj4('EPSG:4326', srcProj(), [lng, lat]);
+        if (!isFinite(e) || !isFinite(n)) return null;
+        if (t.startsWith('vn')) return { label: `VN-2000`, text: `X ${n.toFixed(3)}, Y ${e.toFixed(3)}`, copy: `${n.toFixed(3)}, ${e.toFixed(3)}`, ktt: dms(kttLon()) };
+        return { label: t.toUpperCase(), text: `E ${e.toFixed(2)}, N ${n.toFixed(2)}`, copy: `${e.toFixed(2)}, ${n.toFixed(2)}` };
+      } catch (_) { return null; }
+    }
+    function syncCvCoords(ll) {
+      const b = $('#cvB'), l = $('#cvL'); if (!b || !l) return;
+      b.value = ll.lat.toFixed(9); l.value = ll.lng.toFixed(9);
+      try { const [Y, X] = proj4('EPSG:4326', srcProj(), [ll.lng, ll.lat]); $('#cvX').value = X.toFixed(3); $('#cvY').value = Y.toFixed(3); } catch (_) { }
+    }
+    function pinDistText(lat, lng) {
+      if (!gpsDot) return '';
+      const d = map.distance(gpsDot.getLatLng(), [lat, lng]);
+      return d < 1000 ? `Cách bạn ${Math.round(d)} m` : `Cách bạn ${(d / 1000).toFixed(2)} km`;
+    }
+    function makePinIcon(color, label, opts = {}) {
+      const c = color || '#ea4335';
+      const cls = 'gmap-pin-wrap' + (opts.drop ? ' drop' : '') + (opts.sel ? ' sel' : '');
+      const lbl = label ? `<span class="gmap-pin-lbl">${esc(label)}</span>` : '';
+      return L.divIcon({
+        className: 'gmap-pin-icon',
+        iconSize: [34, 44],
+        iconAnchor: [17, 42],
+        html: `<div class="${cls}"><svg viewBox="0 0 34 44" width="34" height="44" aria-hidden="true"><ellipse cx="17" cy="41.2" rx="6.5" ry="2.2" fill="rgba(0,0,0,.28)"/><path d="M17 1.5C9.5 1.5 3.5 7.5 3.5 15c0 9.6 11.4 23.2 12.8 24.8a1 1 0 0 0 1.4 0C19.1 38.2 30.5 24.6 30.5 15 30.5 7.5 24.5 1.5 17 1.5z" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="17" cy="14.8" r="5" fill="#fff"/></svg>${lbl}</div>`
+      });
+    }
+    function savePinsToStorage() {
+      try { localStorage.setItem(PIN_STORE, JSON.stringify(savedPins)); } catch (_) { }
+      updatePinBadge();
+    }
+    function updatePinBadge() {
+      if (pinBadgeEl) pinBadgeEl.textContent = savedPins.length ? String(savedPins.length) : '';
+    }
+    function refreshPinIcons() {
+      if (tempPin?.marker) {
+        tempPin.marker.setIcon(makePinIcon(tempPin.color || '#ea4335', tempPin.name || '', { sel: activePin === tempPin }));
+      }
+      for (const p of savedPins) {
+        const m = pinMarkers.get(p.id);
+        if (m) m.setIcon(makePinIcon(p.color, p.name, { sel: activePin === p }));
+      }
+    }
+    function bindPinMarkerEvents(m, pinObj) {
+      m.on('click', ev => {
+        L.DomEvent.stopPropagation(ev);
+        pinEditing = false;
+        selectPin(pinObj);
+      });
+      m.on('dragstart', () => {
+        if (activePin !== pinObj) { pinEditing = false; selectPin(pinObj); }
+      });
+      m.on('drag', () => {
+        const ll = m.getLatLng();
+        pinObj.lat = ll.lat; pinObj.lng = ll.lng;
+        updatePinCardLive();
+      });
+      m.on('dragend', () => {
+        const ll = m.getLatLng();
+        pinObj.lat = ll.lat; pinObj.lng = ll.lng;
+        syncCvCoords(ll);
+        if (pinObj.saved) { savePinsToStorage(); renderPinPanel(); }
+        renderPinCard();
+      });
+    }
+    function dropTempPin(ll, opts = {}) {
+      const lat = +ll.lat, lng = +ll.lng;
+      if (!isFinite(lat) || !isFinite(lng)) return null;
+      if (tempPin?.marker) map.removeLayer(tempPin.marker);
+      tempPin = {
+        id: 'temp',
+        saved: false,
+        lat,
+        lng,
+        name: opts.name || '',
+        note: opts.note || '',
+        color: opts.color || '#ea4335',
+        marker: null
+      };
+      const m = L.marker([lat, lng], {
+        draggable: true,
+        zIndexOffset: 900,
+        icon: makePinIcon(tempPin.color, tempPin.name, { drop: true, sel: true })
+      }).addTo(map);
+      tempPin.marker = m;
+      bindPinMarkerEvents(m, tempPin);
+      syncCvCoords(L.latLng(lat, lng));
+      pinEditing = !!opts.edit;
+      selectPin(tempPin, false);
+      if (opts.fly) map.setView([lat, lng], Math.max(map.getZoom(), opts.zoom || 19));
+      return tempPin;
+    }
+    function clearTempPin() {
+      if (tempPin?.marker) map.removeLayer(tempPin.marker);
+      const wasActive = activePin === tempPin;
+      tempPin = null;
+      if (wasActive) closePinCard(false);
+    }
+    function mountSavedPin(p) {
+      if (pinMarkers.has(p.id)) map.removeLayer(pinMarkers.get(p.id));
+      const m = L.marker([p.lat, p.lng], {
+        draggable: true,
+        zIndexOffset: 800,
+        icon: makePinIcon(p.color, p.name, { sel: activePin === p })
+      }).addTo(map);
+      bindPinMarkerEvents(m, p);
+      pinMarkers.set(p.id, m);
+    }
+    function selectPin(p, updateIcons = true) {
+      activePin = p;
+      pinEditColor = p.color || '#ea4335';
+      if (updateIcons) refreshPinIcons();
+      renderPinCard();
+      renderPinPanel();
+    }
+    function closePinCard(removeIfTemp = true) {
+      if (removeIfTemp && activePin && !activePin.saved && activePin === tempPin) {
+        if (tempPin.marker) map.removeLayer(tempPin.marker);
+        tempPin = null;
+      }
+      activePin = null; pinEditing = false;
+      const card = $('#pinCard');
+      if (card) { card.classList.remove('show'); card.innerHTML = ''; }
+      document.body.classList.remove('pin-card-open');
+      refreshPinIcons();
+      renderPinPanel();
+    }
+    function deletePin(p) {
+      if (!p) return;
+      if (!p.saved) {
+        clearTempPin();
+        pinToast('Đã xóa ghim');
+        return;
+      }
+      const m = pinMarkers.get(p.id);
+      if (m) { map.removeLayer(m); pinMarkers.delete(p.id); }
+      savedPins = savedPins.filter(x => x.id !== p.id);
+      savePinsToStorage();
+      if (activePin === p) closePinCard(false);
+      renderPinPanel();
+      pinToast('Đã xóa ghim đã lưu');
+    }
+    function pinShareUrl(p) {
+      const coord = `${p.lat.toFixed(7)},${p.lng.toFixed(7)}`;
+      if (/^https?:$/.test(location.protocol)) {
+        const u = new URL(location.href);
+        u.searchParams.set('pin', coord);
+        if (p.name) u.searchParams.set('name', p.name); else u.searchParams.delete('name');
+        u.hash = '';
+        return u.toString();
+      }
+      return `https://www.google.com/maps/search/?api=1&query=${coord}`;
+    }
+    async function sharePin(p) {
+      const url = pinShareUrl(p);
+      const vn = pinProjInfo(p.lat, p.lng);
+      const title = p.name || 'Vị trí đã ghim';
+      const txt = `${title}\nWGS-84: ${p.lat.toFixed(7)}, ${p.lng.toFixed(7)}` + (vn ? `\n${vn.label}: ${vn.text}` : '');
+      if (navigator.share) {
+        try { await navigator.share({ title, text: txt, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      await pinCopy(`${txt}\n${url}`, 'Đã sao chép liên kết & tọa độ ghim');
+    }
+    function updatePinCardLive() {
+      const card = $('#pinCard');
+      if (!activePin || !card || !card.classList.contains('show')) return;
+      const wEl = card.querySelector('[data-wgs]'), vEl = card.querySelector('[data-vn]'), sEl = card.querySelector('[data-sub]');
+      const wgs = `${activePin.lat.toFixed(7)}, ${activePin.lng.toFixed(7)}`;
+      if (wEl) wEl.textContent = wgs;
+      const vn = pinProjInfo(activePin.lat, activePin.lng);
+      if (vEl && vn) vEl.textContent = vn.text;
+      if (sEl) {
+        const dist = pinDistText(activePin.lat, activePin.lng);
+        sEl.textContent = dist ? `${dist} · Kéo ghim để chỉnh vị trí` : 'Kéo ghim trên bản đồ để chỉnh vị trí';
+      }
+    }
+    function refreshPinCard() {
+      if (typeof activePin !== 'undefined' && activePin) renderPinCard();
+    }
+    function renderPinCard() {
+      const card = $('#pinCard');
+      if (!card) return;
+      if (!activePin) { card.classList.remove('show'); document.body.classList.remove('pin-card-open'); return; }
+      const p = activePin;
+      const wgs = `${p.lat.toFixed(7)}, ${p.lng.toFixed(7)}`;
+      const vn = pinProjInfo(p.lat, p.lng);
+      const dist = pinDistText(p.lat, p.lng);
+      const title = p.name || 'Ghim đã thả';
+      const sub = [dist, p.saved ? 'Vị trí đã lưu · kéo ghim để di chuyển' : 'Kéo ghim trên bản đồ để chỉnh vị trí'].filter(Boolean).join(' · ');
+      const gDir = `https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(7)},${p.lng.toFixed(7)}`;
+      const gView = `https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(7)},${p.lng.toFixed(7)}`;
+      const icBg = (p.color || '#ea4335') + '22';
+      card.innerHTML = `
+        <div class="pin-hd">
+          <div class="pin-hd-ic" style="background:${icBg};color:${esc(p.color || '#ea4335')}">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+          </div>
+          <div class="pin-hd-t">
+            <b title="${esc(title)}">${esc(title)}</b>
+            <small data-sub>${esc(sub)}</small>
+          </div>
+          <button type="button" class="pin-x" id="pinCloseBtn" title="${p.saved ? 'Đóng thẻ' : 'Gỡ ghim đã thả'}">✕</button>
+        </div>
+        <div class="pin-coords">
+          <div class="pin-crow">
+            <span class="pin-clbl">WGS-84</span>
+            <span class="pin-cval" data-wgs>${esc(wgs)}</span>
+            <button type="button" class="pin-cp" id="pinCpWgs" title="Sao chép tọa độ B, L">Chép</button>
+          </div>
+          ${vn ? `<div class="pin-crow">
+            <span class="pin-clbl" title="${vn.ktt ? 'KTT ' + esc(vn.ktt) : ''}">${esc(vn.label)}</span>
+            <span class="pin-cval" data-vn>${esc(vn.text)}</span>
+            <button type="button" class="pin-cp" id="pinCpVn" title="Sao chép tọa độ ${esc(vn.label)}">Chép</button>
+          </div>` : ''}
+        </div>
+        ${p.note && !pinEditing ? `<div class="pin-note">${esc(p.note)}</div>` : ''}
+        ${pinEditing ? `
+          <form class="pin-edit" id="pinEditForm">
+            <input type="text" id="pinNameIn" value="${esc(p.name || '')}" placeholder="Tên vị trí (vd: Mốc ranh A1, Nhà ông B…)" maxlength="80">
+            <input type="text" id="pinNoteIn" value="${esc(p.note || '')}" placeholder="Ghi chú (tùy chọn)" maxlength="240">
+            <div class="pin-colors">
+              <span>Màu ghim:</span>
+              ${PIN_COLORS.map(([hex, nm]) => `<button type="button" class="pin-dot ${pinEditColor === hex ? 'on' : ''}" data-c="${hex}" style="background:${hex}" title="${nm}"></button>`).join('')}
+            </div>
+            <div style="display:flex;gap:6px;margin-top:2px">
+              <button type="submit" class="pin-act pri" style="flex:1;justify-content:center">Lưu vị trí</button>
+              <button type="button" class="pin-act" id="pinEditCancel">Hủy</button>
+            </div>
+          </form>
+        ` : `
+          <div class="pin-acts">
+            <a class="pin-act pri" href="${gDir}" target="_blank" rel="noopener">🧭 Chỉ đường</a>
+            <a class="pin-act" href="${gView}" target="_blank" rel="noopener">🗺 Google Maps</a>
+            <button type="button" class="pin-act" id="pinSaveBtn">${p.saved ? '✏ Sửa' : '⭐ Lưu'}</button>
+            <button type="button" class="pin-act" id="pinShareBtn">🔗 Chia sẻ</button>
+            <button type="button" class="pin-act del" id="pinDelBtn">🗑 Xóa</button>
+          </div>
+        `}
+      `;
+      card.classList.add('show');
+      document.body.classList.add('pin-card-open');
+
+      $('#pinCloseBtn').onclick = () => closePinCard(true);
+      $('#pinCpWgs').onclick = () => pinCopy(`${p.lat.toFixed(7)}, ${p.lng.toFixed(7)}`, 'Đã sao chép tọa độ WGS-84');
+      if (vn && $('#pinCpVn')) $('#pinCpVn').onclick = () => pinCopy(vn.copy, `Đã sao chép tọa độ ${vn.label}`);
+      if (pinEditing) {
+        card.querySelectorAll('.pin-dot').forEach(b => b.onclick = () => {
+          pinEditColor = b.dataset.c;
+          card.querySelectorAll('.pin-dot').forEach(x => x.classList.toggle('on', x === b));
+        });
+        $('#pinEditCancel').onclick = () => { pinEditing = false; renderPinCard(); };
+        $('#pinEditForm').onsubmit = e => {
+          e.preventDefault();
+          const name = $('#pinNameIn').value.trim() || `Vị trí ${savedPins.length + 1}`;
+          const note = $('#pinNoteIn').value.trim();
+          const color = pinEditColor || '#ea4335';
+          if (p.saved) {
+            p.name = name; p.note = note; p.color = color;
+            savePinsToStorage();
+            pinEditing = false;
+            refreshPinIcons();
+            renderPinCard();
+            renderPinPanel();
+            pinToast('Đã cập nhật ghim');
+          } else {
+            const np = { id: 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), saved: true, lat: p.lat, lng: p.lng, name, note, color, ts: Date.now() };
+            if (tempPin?.marker) map.removeLayer(tempPin.marker);
+            tempPin = null;
+            savedPins.unshift(np);
+            savePinsToStorage();
+            mountSavedPin(np);
+            pinEditing = false;
+            selectPin(np);
+            pinToast('Đã lưu vị trí đã ghim');
+          }
+        };
+        setTimeout(() => $('#pinNameIn')?.focus(), 30);
+      } else {
+        $('#pinSaveBtn').onclick = () => { pinEditing = true; pinEditColor = p.color || '#ea4335'; renderPinCard(); };
+        $('#pinShareBtn').onclick = () => sharePin(p);
+        $('#pinDelBtn').onclick = () => deletePin(p);
+      }
+    }
+
+    function parsePinInput(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return null;
+      // 1) Link Google Maps hoặc ?pin=lat,lng
+      const mUrl = s.match(/@(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/)
+        || s.match(/[?&#](?:q|query|destination|ll|pin)=(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/i)
+        || s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+      if (mUrl) {
+        const lat = +mUrl[1], lng = +mUrl[2];
+        if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+      }
+      // 2) Tọa độ độ-phút-giây (DMS)
+      const dmsRe = /(\d{1,3})\s*[°º]\s*(\d{1,2})\s*['′]\s*(\d{1,2}(?:\.\d+)?)\s*(?:["″]|'')?\s*([NSEW])?/gi;
+      const dm = [...s.matchAll(dmsRe)];
+      if (dm.length >= 2) {
+        const toDeg = m => { let v = +m[1] + (+m[2]) / 60 + (+m[3]) / 3600; if (/[SW]/i.test(m[4] || '')) v = -v; return v; };
+        let a = toDeg(dm[0]), b = toDeg(dm[1]);
+        if (/[EW]/i.test(dm[0][4] || '') && /[NS]/i.test(dm[1][4] || '')) [a, b] = [b, a];
+        if (Math.abs(a) <= 90 && Math.abs(b) <= 180) return { lat: a, lng: b };
+      }
+      // 3) Hai số thực: WGS-84 (B, L) hoặc VN-2000 (X, Y)
+      const cleaned = s.replace(/\b(?:VN[-\s]?2000|WGS[-\s]?84|UTM\s*\d+[NS]?|KTT\s*\d+[°º]?\d*['′]?)\b/gi, ' ');
+      const nums = (cleaned.match(/-?\d+(?:\.\d+)?/g) || []).map(Number).filter(isFinite);
+      if (nums.length >= 2) {
+        let [a, b] = nums;
+        if (Math.abs(a) <= 180 && Math.abs(b) <= 180) {
+          if (a >= 100 && a <= 112 && b >= 7 && b <= 25) [a, b] = [b, a];
+          if (Math.abs(a) <= 90 && Math.abs(b) <= 180) return { lat: a, lng: b };
+        }
+        const isN = v => v > 800000 && v < 2700000, isE = v => v > 100000 && v < 900000;
+        let east = null, north = null;
+        if (isN(a) && isE(b)) { north = a; east = b; }
+        else if (isE(a) && isN(b)) { east = a; north = b; }
+        if (east != null && north != null) {
+          try {
+            const pSrc = $('#crsType').value === 'wgs' ? `+proj=tmerc +lat_0=0 +lon_0=${kttLon()} +k=0.9999 +x_0=500000 +y_0=0 +ellps=WGS84 +towgs84=${towgs84()} +units=m +no_defs` : srcProj();
+            const [lng, lat] = proj4(pSrc, 'EPSG:4326', [east, north]);
+            if (isFinite(lat) && isFinite(lng)) return { lat, lng };
+          } catch (_) { }
+        }
+      }
+      return null;
+    }
+
+    function exportPinsGeoJson() {
+      if (!savedPins.length) return;
+      const fc = {
+        type: 'FeatureCollection',
+        features: savedPins.map(p => {
+          const vn = pinProjInfo(p.lat, p.lng);
+          return {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
+            properties: {
+              name: p.name,
+              note: p.note || '',
+              color: p.color,
+              lat: +p.lat.toFixed(7),
+              lng: +p.lng.toFixed(7),
+              ...(vn ? { vn2000: vn.text } : {})
+            }
+          };
+        })
+      };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(fc, null, 2)], { type: 'application/geo+json' }));
+      a.download = 'vi_tri_da_ghim_iachim.geojson';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      pinToast(`Đã xuất ${savedPins.length} vị trí (.geojson)`);
+    }
+
+    function togglePinPanel(force) {
+      const panel = $('#pinPanel'); if (!panel) return;
+      const show = typeof force === 'boolean' ? force : !panel.classList.contains('show');
+      panel.classList.toggle('show', show);
+      if (pinListBtnEl) pinListBtnEl.classList.toggle('on', show);
+      if (show) renderPinPanel();
+    }
+
+    function renderPinPanel() {
+      const panel = $('#pinPanel');
+      if (!panel || !panel.classList.contains('show')) return;
+      const listHtml = savedPins.length
+        ? savedPins.map(p => {
+          const gDir = `https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(7)},${p.lng.toFixed(7)}`;
+          const sub = `${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}` + (p.note ? ` · ${p.note}` : '');
+          return `<div class="pin-item ${activePin === p ? 'sel' : ''}" data-pid="${esc(p.id)}">
+            <span class="pin-item-ic" style="background:${esc(p.color || '#ea4335')}"></span>
+            <div class="pin-item-b"><b title="${esc(p.name)}">${esc(p.name)}</b><small title="${esc(sub)}">${esc(sub)}</small></div>
+            <div class="pin-item-btns">
+              <a href="${gDir}" target="_blank" rel="noopener" title="Chỉ đường Google Maps" data-stop>🧭</a>
+              <button type="button" title="Xóa ghim" data-del="${esc(p.id)}" data-stop>✕</button>
+            </div>
+          </div>`;
+        }).join('')
+        : `<div class="pin-empty">Chưa có vị trí nào được lưu.<br><b>Cách ghim:</b> bấm nút 📍 rồi chạm bản đồ, <b>nhấn giữ</b> trên điện thoại, <b>chuột phải</b> trên máy tính, hoặc dán tọa độ ở ô trên.</div>`;
+
+      panel.innerHTML = `
+        <div class="pin-phd">
+          <b>📍 Vị trí đã ghim (${savedPins.length})</b>
+          <button type="button" class="pin-x" id="pinPanelClose" title="Đóng">✕</button>
+        </div>
+        <form class="pin-go" id="pinGoForm">
+          <input type="text" id="pinGoIn" placeholder="Dán B,L / X,Y VN-2000 / link Maps…">
+          <button type="submit">Ghim</button>
+        </form>
+        <div class="pin-list">${listHtml}</div>
+        ${savedPins.length ? `<div class="pin-pft"><button type="button" id="pinExportBtn">⭳ Xuất GeoJSON</button><button type="button" id="pinClearAllBtn" style="color:var(--err)">🗑 Xóa hết</button></div>` : ''}
+      `;
+      $('#pinPanelClose').onclick = () => togglePinPanel(false);
+      $('#pinGoForm').onsubmit = e => {
+        e.preventDefault();
+        const val = $('#pinGoIn').value.trim();
+        const pt = parsePinInput(val);
+        if (!pt) { pinToast('Không nhận dạng được tọa độ (vd: 14.3456, 107.9234 hoặc X, Y)'); return; }
+        dropTempPin(pt, { fly: true, zoom: 19 });
+        togglePinPanel(false);
+      };
+      panel.querySelectorAll('.pin-item').forEach(el => {
+        el.onclick = ev => {
+          if (ev.target.closest('[data-stop]')) return;
+          const p = savedPins.find(x => x.id === el.dataset.pid); if (!p) return;
+          pinEditing = false;
+          selectPin(p);
+          map.setView([p.lat, p.lng], Math.max(map.getZoom(), 19));
+          if (matchMedia('(max-width:760px)').matches) togglePinPanel(false);
+        };
+      });
+      panel.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = ev => {
+          ev.stopPropagation();
+          const p = savedPins.find(x => x.id === btn.dataset.del);
+          if (p) deletePin(p);
+        };
+      });
+      if ($('#pinExportBtn')) $('#pinExportBtn').onclick = exportPinsGeoJson;
+      if ($('#pinClearAllBtn')) $('#pinClearAllBtn').onclick = () => {
+        if (!confirm(`Xóa tất cả ${savedPins.length} vị trí đã ghim?`)) return;
+        for (const m of pinMarkers.values()) map.removeLayer(m);
+        pinMarkers.clear();
+        const curSaved = activePin?.saved;
+        savedPins = [];
+        savePinsToStorage();
+        if (curSaved) closePinCard(false);
+        renderPinPanel();
+        pinToast('Đã xóa toàn bộ vị trí đã ghim');
+      };
+    }
+
+    function setPinMode(on) {
+      pinMode = !!on;
+      if (pinBtnEl) pinBtnEl.classList.toggle('on', pinMode);
+      $('#map').classList.toggle('pin-mode', pinMode);
+      $('#pinHint').classList.toggle('show', pinMode);
+    }
+
+    // Chặn click/cuộn từ các thẻ nổi ghim truyền xuống bản đồ
+    ['#pinCard', '#pinPanel', '#pinHint'].forEach(sel => {
+      const el = $(sel); if (!el) return;
+      L.DomEvent.disableClickPropagation(el);
+      L.DomEvent.disableScrollPropagation(el);
+    });
+    $('#pinHintCancel').onclick = () => setPinMode(false);
+
+    // Thanh nút Ghim vị trí + Danh sách ghim (dưới nút Vị trí của tôi)
+    const PinCtl = L.Control.extend({
+      options: { position: 'topleft' },
+      onAdd() {
+        const d = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+        const aPin = L.DomUtil.create('a', 'pin-btn', d);
+        aPin.href = '#'; aPin.setAttribute('role', 'button');
+        aPin.title = 'Ghim vị trí như Google Maps (bấm rồi chạm bản đồ, hoặc nhấn giữ / chuột phải)';
+        aPin.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+        pinBtnEl = aPin;
+
+        const aList = L.DomUtil.create('a', 'pin-list-btn', d);
+        aList.href = '#'; aList.setAttribute('role', 'button');
+        aList.title = 'Danh sách vị trí đã ghim & nhập tọa độ';
+        aList.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg><span class="pin-badge"></span>';
+        pinListBtnEl = aList;
+        pinBadgeEl = aList.querySelector('.pin-badge');
+
+        L.DomEvent.disableClickPropagation(d);
+        L.DomEvent.on(aPin, 'click', e => { L.DomEvent.preventDefault(e); setPinMode(!pinMode); });
+        L.DomEvent.on(aList, 'click', e => { L.DomEvent.preventDefault(e); togglePinPanel(); });
+        return d;
+      }
+    });
+    new PinCtl().addTo(map);
+
+    function pinInterceptClick(ll) {
+      if (Date.now() < pinSuppressClick) return true;
+      if (pinMode) {
+        dropTempPin(ll);
+        setPinMode(false);
+        return true;
+      }
+      return false;
+    }
+    map.on('click', ev => { pinInterceptClick(ev.latlng); });
+
+    // Nhấn giữ trên bản đồ (điện thoại & chuột máy tính) để thả ghim như Google Maps
+    (function initLongPressPin() {
+      const box = map.getContainer();
+      let timer = null, sx = 0, sy = 0;
+      const ignored = t => !!(t && t.closest('.leaflet-control, .leaflet-marker-icon, .leaflet-popup, #pinCard, #pinPanel, #pinHint'));
+      const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+      cancelLongPressPin = cancel;
+      const fire = (cx, cy) => {
+        timer = null;
+        const r = box.getBoundingClientRect();
+        const ll = map.containerPointToLatLng([cx - r.left, cy - r.top]);
+        pinSuppressClick = Date.now() + 550;
+        setPinMode(false);
+        dropTempPin(ll);
+        if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) { }
+      };
+      box.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1 || ignored(e.target)) { cancel(); return; }
+        const t = e.touches[0]; sx = t.clientX; sy = t.clientY;
+        cancel(); timer = setTimeout(() => fire(sx, sy), 550);
+      }, { passive: true });
+      box.addEventListener('touchmove', e => {
+        if (!timer) return;
+        if (e.touches.length !== 1) { cancel(); return; }
+        const t = e.touches[0];
+        if (Math.hypot(t.clientX - sx, t.clientY - sy) > 10) cancel();
+      }, { passive: true });
+      box.addEventListener('touchend', cancel, { passive: true });
+      box.addEventListener('touchcancel', cancel, { passive: true });
+
+      box.addEventListener('mousedown', e => {
+        if (e.button !== 0 || ignored(e.target)) { cancel(); return; }
+        sx = e.clientX; sy = e.clientY;
+        cancel(); timer = setTimeout(() => fire(sx, sy), 550);
+      });
+      box.addEventListener('mousemove', e => {
+        if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancel();
+      });
+      box.addEventListener('mouseup', cancel);
+      box.addEventListener('mouseleave', cancel);
+    })();
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (pinMode) { setPinMode(false); return; }
+      if ($('#pinPanel')?.classList.contains('show')) { togglePinPanel(false); return; }
+      if (activePin) closePinCard(true);
+    });
+
+    // Cho phép ghim trực tiếp từ popup GPS
+    window.__pinHere = (lat, lng, name) => {
+      map.closePopup();
+      dropTempPin({ lat, lng }, { name: name || '', fly: false });
+    };
+
+    // Nạp các vị trí đã lưu từ trình duyệt + kiểm tra liên kết chia sẻ (?pin=lat,lng&name=...)
+    (function initPins() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(PIN_STORE) || '[]');
+        if (Array.isArray(arr)) {
+          savedPins = arr.filter(p => p && isFinite(+p.lat) && isFinite(+p.lng)).map(p => ({
+            id: String(p.id || ('p_' + Math.random().toString(36).slice(2, 8))),
+            saved: true,
+            lat: +p.lat,
+            lng: +p.lng,
+            name: String(p.name || 'Vị trí đã ghim'),
+            note: String(p.note || ''),
+            color: String(p.color || '#ea4335'),
+            ts: +p.ts || Date.now()
+          }));
+        }
+      } catch (_) { savedPins = []; }
+      for (const p of savedPins) mountSavedPin(p);
+      updatePinBadge();
+
+      try {
+        const sp = new URLSearchParams(location.search);
+        let raw = sp.get('pin') || '', nm = sp.get('name') || '';
+        if (!raw && /^#pin=/i.test(location.hash)) {
+          const parts = decodeURIComponent(location.hash.slice(5)).split(',');
+          if (parts.length >= 2) { raw = `${parts[0]},${parts[1]}`; nm = parts.slice(2).join(','); }
+        }
+        const pt = raw ? parsePinInput(raw) : null;
+        if (pt) {
+          sharedPinLock = true;
+          dropTempPin(pt, { name: nm, fly: true, zoom: 19 });
+        }
+      } catch (_) { }
+    })();
 
     map.on('mousemove', e => {
       const { lat, lng } = e.latlng; let t = `${lat.toFixed(7)}, ${lng.toFixed(7)}`;
@@ -1564,7 +2833,14 @@
         .bindPopup(`X ${$('#cvX').value}<br>Y ${$('#cvY').value}<br>B ${B}<br>L ${Lo}`).openPopup();
       map.setView([B, Lo], Math.max(map.getZoom(), 18));
     };
-    map.on('contextmenu', e => { $('#cvB').value = e.latlng.lat.toFixed(9); $('#cvL').value = e.latlng.lng.toFixed(9); $('#cvToXY').click(); });
+    map.on('contextmenu', e => {
+      cancelLongPressPin();
+      $('#cvB').value = e.latlng.lat.toFixed(9); $('#cvL').value = e.latlng.lng.toFixed(9); $('#cvToXY').click();
+      if (Date.now() < pinSuppressClick) return;
+      pinSuppressClick = Date.now() + 450;
+      setPinMode(false);
+      dropTempPin(e.latlng);
+    });
 
     // ====== Nạp thư viện (lười) ======
     let gdalP = null, dwgP = null;
@@ -1784,8 +3060,10 @@
         feats.push({ type: 'Feature', geometry, properties: props });
       }
       const kindName = { gtp: 'GTP', mdb: 'MDB', pol: 'POL', sqlite: 'SQLite', excel: 'bảng tính' }[db.kind] || db.kind;
-      const F = { id: ++fileSeq, name: db.name, driver: 'CSDL ' + kindName, groups: new Map(), feats: [], bounds: null, isParcel: true, srcNote: srcLabel(),
-        note: `bảng ${cfg.table} · ${t.rows.length.toLocaleString('vi-VN')} dòng · ${useGeom ? 'hình thửa' : feats.length ? 'tâm thửa' : 'không có tọa độ'}` };
+      const F = {
+        id: ++fileSeq, name: db.name, driver: 'CSDL ' + kindName, groups: new Map(), feats: [], bounds: null, isParcel: true, srcNote: srcLabel(),
+        note: `bảng ${cfg.table} · ${t.rows.length.toLocaleString('vi-VN')} dòng · ${useGeom ? 'hình thửa' : feats.length ? 'tâm thửa' : 'không có tọa độ'}`
+      };
       addFeatures(F, feats, 'Thửa', false);
       applyLd(F); files.set(F.id, F); dbLayerOf.set(db.key, F); renderFile(F);
       log(`${db.name}: mục lớp riêng · ${feats.length.toLocaleString('vi-VN')}/${t.rows.length.toLocaleString('vi-VN')} đối tượng ${useGeom ? 'có hình' : feats.length ? 'theo tâm thửa' : '(bảng, không có tọa độ)'}`, 'o');
@@ -1793,7 +3071,7 @@
     }
     async function handle(list) {
       const seq0 = fileSeq;
-      const libs =list.filter(f => LIB_EXT.includes(ext(f.name)) || (/^(geo)?json$/.test(ext(f.name)) && /bang_?mau|mau_?ld|tt0?8|color/i.test(f.name)));
+      const libs = list.filter(f => LIB_EXT.includes(ext(f.name)) || (/^(geo)?json$/.test(ext(f.name)) && /bang_?mau|mau_?ld|tt0?8|color/i.test(f.name)));
       if (libs.length) { await addLibFiles(libs); list = list.filter(f => !libs.includes(f)); }
       if (!list.length) return;
       const dbQueue = list.filter(f => DB_EXT.includes(ext(f.name)));
@@ -2200,6 +3478,7 @@
         useDefKtt(); log(`Google Drive "${L.folder}": nạp cả thư mục · KTT mặc định ${KTT_DEF} ${dms(kttLon())}`, 'o');
         await gdOpen(L, fid);
       } catch (err) { busy(); log('Google Drive: ' + (err.message || err), 'e'); }
+      finally { sharedPinLock = false; }
     }
     // Quét lại: bản vẽ không đổi → nạp GeoJSON đệm; đổi → đọc lại
     $('#gdScan').onclick = async () => {
@@ -2238,7 +3517,7 @@
         g.layer = L.geoJSON({ type: 'FeatureCollection', features: g.feats }, {
           renderer, style: ft => styleOf(g, ft),
           pointToLayer: (ft, ll) => L.circleMarker(ll, { renderer, radius: 3, ...styleOf(g, ft), fillOpacity: .9 }),
-          onEachFeature: (ft, ly) => ly.on('click', ev => { const pop = L.popup().setLatLng(ev.latlng).setContent(popupHtml(ft.properties, F, g)).openOn(map); showEdges(ft, pop); })
+          onEachFeature: (ft, ly) => ly.on('click', ev => { if (pinInterceptClick(ev.latlng)) { L.DomEvent.stopPropagation(ev); return; } const pop = L.popup().setLatLng(ev.latlng).setContent(popupHtml(ft.properties, F, g)).openOn(map); showEdges(ft, pop); })
         });
         if (g.visible) g.layer.addTo(map);
         g.styled = null;
@@ -2302,7 +3581,7 @@
         subs.appendChild(r);
       });
       el.querySelector('.all').onchange = e => { subs.querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = e.target.checked; c.onchange(); }); };
-      el.querySelector('.zm').onclick = () => F.bounds && fitData(F.bounds);
+      el.querySelector('.zm').onclick = () => F.bounds && fitData(F.bounds, true);
       el.querySelector('.rm').onclick = () => { dropFile(F); syncLayerList(); labels.redraw(); };
       const hd = el.querySelector('.hd');
       hd.addEventListener('click', e => { if (!e.target.closest('button,input')) selectFile(F.id, e); });
@@ -2450,7 +3729,7 @@
         const tc = gq('pragma table_info([ThuaDat])').map(r => r.name), has = c => tc.includes(c);
         const ld = {};                                                  // mục đích sử dụng
         if (hasT('DaMucDichSuDung')) {
-          const dm = {}; ['DM75_MucDichSuDung', 'DM75_LoaiDatHienTrang'].forEach(t => { if (hasT(t)) gq(`select id,ma from ${t}`).forEach(r => { dm[t + r.id] = r.ma; }); });
+          const dm = {};['DM75_MucDichSuDung', 'DM75_LoaiDatHienTrang'].forEach(t => { if (hasT(t)) gq(`select id,ma from ${t}`).forEach(r => { dm[t + r.id] = r.ma; }); });
           gq('select thuaDatId,loaiMucDichSuDungId a,loaiMucDichSuDungKiemKeId k,laMucDichChinh c,dienTich from DaMucDichSuDung order by laMucDichChinh desc').forEach(r => {
             const code = (r.a != null && dm['DM75_MucDichSuDung' + r.a]) || (r.k != null && GTP_KK[r.k]) || (r.k != null ? '#' + r.k : '');
             if (code) (ld[r.thuaDatId] = ld[r.thuaDatId] || []).includes(code) || ld[r.thuaDatId].push(code);
